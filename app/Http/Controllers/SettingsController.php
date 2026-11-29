@@ -41,6 +41,7 @@ class SettingsController extends Controller
             'code' => ['required', 'string', 'max:50', 'unique:device_types,code'],
             'name' => ['required', 'string', 'max:100', 'unique:device_types,name'],
             'asset_prefix' => ['required', 'string', 'max:20'],
+            'asset_identifier' => ['required', 'boolean'],
             'has_basic' => ['required', 'boolean'],
             'has_hardware' => ['sometimes', 'boolean'],
             'has_purchase' => ['sometimes', 'boolean'],
@@ -62,6 +63,7 @@ class SettingsController extends Controller
             'has_hardware' => $request->boolean('has_hardware'),
             'has_purchase' => $request->boolean('has_purchase'),
             'has_license_notes' => $request->boolean('has_license_notes'),
+            'identifier' => $request->boolean('asset_identifier'),
         ]);
 
         return back()->with('success-devicetype', 'Device type added successfully.')->withFragment('assets');
@@ -73,6 +75,7 @@ class SettingsController extends Controller
             'code' => ['required', 'string', 'max:50', Rule::unique('device_types', 'code')->ignore($device_type->id)],
             'name' => ['required', 'string', 'max:100', Rule::unique('device_types', 'name')->ignore($device_type->id)],
             'asset_prefix' => ['required', 'string', 'max:20'],
+            'asset_identifier' => ['required', 'boolean'],
             'has_basic' => ['required', 'boolean'],
             'has_hardware' => ['sometimes', 'boolean'],
             'has_purchase' => ['sometimes', 'boolean'],
@@ -89,6 +92,7 @@ class SettingsController extends Controller
             'code' => $validated['code'],
             'name' => $validated['name'],
             'asset_prefix' => $validated['asset_prefix'],
+            'identifier' => $request->boolean('asset_identifier'),
             'has_basic' => true,
             'has_hardware' => $request->boolean('has_hardware'),
             'has_purchase' => $request->boolean('has_purchase'),

@@ -79,7 +79,7 @@ class AssignmentController extends Controller
 
             $assignment->delete();
         });
-        $filters = $request->input('filters', []);    
+        $filters = $request->input('filters', []);
 
         return redirect(route('inventory.display_index', $filters))->with('success-assignment', 'Successfully Deleted')->withFragment('assignment');
     }
@@ -240,7 +240,7 @@ class AssignmentController extends Controller
 
         $label = "SERIAL NO.";
         $serial = $asset->serial_number;
-        if ($asset->device_type->code === "desktop") {
+        if ($asset->device_type->identifier) {
             $label = "PRODUCT KEY";
             $serial = $asset->software->product_key_os;
         }

@@ -101,6 +101,7 @@
                                     <th>Code</th>
                                     <th>Name</th>
                                     <th>Asset Prefix</th>
+                                    <th>Asset Identifier</th>
                                     <th>Status</th>
                                     <th>Basic Info</th>
                                     <th>Purchase</th>
@@ -115,30 +116,31 @@
                                     <td>{{$device_type->code}}</td>
                                     <td>{{$device_type->name}}</td>
                                     <td>{{$device_type->asset_prefix}}</td>
+                                    <td>{{$device_type->identifier ? 'Produt Key' : 'Serial Number'}}</td>
                                     <td>
-                                        <span class="status-badge {{$device_type->is_active == true ? 'status-inuse' : 'status-inactive'}}">
-                                            {{$device_type->is_active == true ? 'Active' : 'Inactive'}}
+                                        <span class="status-badge {{$device_type->is_active ? 'status-inuse' : 'status-inactive'}}">
+                                            {{$device_type->is_active ? 'Active' : 'Inactive'}}
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="status-badge {{$device_type->has_basic == true ? 'status-inuse' : 'status-inactive'}}">
-                                            {{$device_type->has_basic == true ? 'Active' : 'Inactive'}}
+                                        <span class="status-badge {{$device_type->has_basic ? 'status-inuse' : 'status-inactive'}}">
+                                            {{$device_type->has_basic ? 'Active' : 'Inactive'}}
                                         </span>
                                     </td>
 
                                     <td>
-                                        <span class="status-badge {{$device_type->has_purchase == true ? 'status-inuse' : 'status-inactive'}}">
-                                            {{$device_type->has_purchase == true ? 'Active' : 'Inactive'}}
+                                        <span class="status-badge {{$device_type->has_purchase ? 'status-inuse' : 'status-inactive'}}">
+                                            {{$device_type->has_purchase ? 'Active' : 'Inactive'}}
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="status-badge {{$device_type->has_hardware == true ? 'status-inuse' : 'status-inactive'}}">
-                                            {{$device_type->has_hardware == true ? 'Active' : 'Inactive'}}
+                                        <span class="status-badge {{$device_type->has_hardware ? 'status-inuse' : 'status-inactive'}}">
+                                            {{$device_type->has_hardware ? 'Active' : 'Inactive'}}
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="status-badge {{$device_type->has_license_notes == true ? 'status-inuse' : 'status-inactive'}}">
-                                            {{$device_type->has_license_notes == true ? 'Active' : 'Inactive'}}
+                                        <span class="status-badge {{$device_type->has_license_notes ? 'status-inuse' : 'status-inactive'}}">
+                                            {{$device_type->has_license_notes ? 'Active' : 'Inactive'}}
                                         </span>
                                     </td>
 
@@ -151,6 +153,7 @@
                                             data-code="{{ $device_type->code }}"
                                             data-name="{{ $device_type->name }}"
                                             data-prefix="{{ $device_type->asset_prefix }}"
+                                            data-identifier="{{ $device_type->identifier }}"
                                             data-hardware="{{ $device_type->has_hardware ? '1' : '0' }}"
                                             data-purchase="{{ $device_type->has_purchase ? '1' : '0' }}"
                                             data-license="{{ $device_type->has_license_notes ? '1' : '0' }}">
@@ -259,6 +262,14 @@
                                         <label for="asset_prefix">Asset Prefix</label>
                                         <input type="text" id="asset_prefix" name="asset_prefix" class="input" required>
                                     </div>
+                                    <div class="form-group">
+                                        <label for="asset_identifier">Asset Identifier</label>
+                                        <select name="asset_identifier" id="asset_identifier" class="input" required>
+                                            <option value="">Liability Identifier</option>
+                                            <option value="0">Serial Number</option>
+                                            <option value="1">Product Key</option>
+                                        </select>
+                                    </div>
                                 </div>
                                 <div class="form-row">
 
@@ -341,8 +352,8 @@
                                     <td>{{$department->code}}</td>
                                     <td>{{$department->name}}</td>
                                     <td>
-                                        <span class="status-badge {{$department->is_active == true ? 'status-inuse' : 'status-inactive'}}">
-                                            {{$department->is_active == true ? 'Active' : 'Inactive'}}
+                                        <span class="status-badge {{$department->is_active ? 'status-inuse' : 'status-inactive'}}">
+                                            {{$department->is_active ? 'Active' : 'Inactive'}}
                                         </span>
                                     </td>
                                     <td colspan="2">
@@ -523,8 +534,8 @@
                                     <td>{{$preparedby->code}}</td>
                                     <td>{{$preparedby->name}}</td>
                                     <td>
-                                        <span class="status-badge {{$preparedby->is_active == true ? 'status-inuse' : 'status-inactive'}}">
-                                            {{$preparedby->is_active == true ? 'Active' : 'Inactive'}}
+                                        <span class="status-badge {{$preparedby->is_active ? 'status-inuse' : 'status-inactive'}}">
+                                            {{$preparedby->is_active ? 'Active' : 'Inactive'}}
                                         </span>
                                     </td>
                                     <td colspan="2">
@@ -684,15 +695,15 @@
 
 
                     @if(session('success'))
-                        <div class="alert alert-success">
-                            {{ session('success') }}
-                        </div>
+                    <div class="alert alert-success">
+                        {{ session('success') }}
+                    </div>
                     @endif
 
                     @if(session('error'))
-                        <div class="alert alert-danger">
-                            {{ session('error') }}
-                        </div>
+                    <div class="alert alert-danger">
+                        {{ session('error') }}
+                    </div>
                     @endif
                     <div class="table-wrapper">
                         <table class="table">
@@ -718,28 +729,28 @@
                                     <td>{{$asset_import_batch->total_failed}}</td>
                                     <td>{{$asset_import_batch->imported_at}}</td>
                                     <td>{{$asset_import_batch->reverted_at ?? '-'}}</td>
-                                    
-                                        @if(!$asset_import_batch->reverted_at)
-                                        <td>
 
-                                            <form action="{{ route('assets.import.revert', $asset_import_batch->id) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Are you sure you want to revert this import? All assets and related records from this batch will be deleted.')">
-    
-                                                @csrf
-                                                <input type="hidden" name="return_to" value="settings">
-    
-                                                <button type="submit" class="btn btn-danger">
-                                                    Revert
-                                                </button>
-                                            </form>
-                                        </td>
-                                        @else 
-                                        <td class="text-muted">
-                                            <p>Reverted</p>
-                                        </td>
-                                        @endif
-                                    
+                                    @if(!$asset_import_batch->reverted_at)
+                                    <td>
+
+                                        <form action="{{ route('assets.import.revert', $asset_import_batch->id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Are you sure you want to revert this import? All assets and related records from this batch will be deleted.')">
+
+                                            @csrf
+                                            <input type="hidden" name="return_to" value="settings">
+
+                                            <button type="submit" class="btn btn-danger">
+                                                Revert
+                                            </button>
+                                        </form>
+                                    </td>
+                                    @else
+                                    <td class="text-muted">
+                                        <p>Reverted</p>
+                                    </td>
+                                    @endif
+
                                 </tr>
                                 @empty
                                 <tr>
@@ -854,7 +865,7 @@
                             <h2>Account Settings</h2>
                             <p class="text-muted">Update your information account.</p>
                         </div>
-                        
+
 
                     </div>
                     @if(session('no_change'))
@@ -887,9 +898,9 @@
                             </div>
                         </div>
                         <div class="section-header-actions">
-                            </div>
-                            
-                            <div class="settings-actions">
+                        </div>
+
+                        <div class="settings-actions">
                             <button type="button"
                                 class="btn btn-primary"
                                 onclick="openChangePasswordModal()">

@@ -63,6 +63,7 @@ function openEditDatatypeModal(button) {
     document.getElementById("code").value = button.dataset.code;
     document.getElementById("name").value = button.dataset.name;
     document.getElementById("asset_prefix").value = button.dataset.prefix;
+    document.getElementById("asset_identifier").value = button.dataset.identifier;
 
     document.getElementById("has_hardware").checked =
         button.dataset.hardware === "1";
