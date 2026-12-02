@@ -108,6 +108,10 @@
                             <span class="detail-label">Peripherals</span>
                             <span class="detail-value caps">{{$asset->hardware?->peripherals ?? '—'}}</span>
                         </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Inclusion</span>
+                            <span class="detail-value caps">{{$asset->assignment->first()?->inclusion ?? '—'}}</span>
+                        </div>
                     </div>
                     @endif
                     @if($device_type->has_license_notes)
@@ -144,6 +148,7 @@
                                         <th>Date Assigned</th>
                                         <th>Date Updated</th>
                                         <th>Status</th>
+                                        <th>Remarks</th>
                                         <th>Liability</th>
                                     </tr>
                                 </thead>
@@ -156,6 +161,7 @@
                                         <td>{{$assignment->release_date ? $assignment->release_date->format('M d, Y') : '—'}}</td>
                                         <td>{{$assignment->updated_at ? $assignment->updated_at->format('M d, Y h:i A') : '—'}}</td>
                                         <td>{{$assignment->status}}</td>
+                                        <td>{{$assignment->remarks}}</td>
                                         <td>
                                             <a class="btn btn-sm btn-outline" href="{{route('inventory.liability_form', ['assignment' => $assignment])}}">Print Liability</a>
                                         </td>

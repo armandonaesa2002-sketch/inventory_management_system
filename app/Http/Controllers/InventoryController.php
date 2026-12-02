@@ -229,7 +229,7 @@ class InventoryController extends Controller
 
         $total_available = (int) ($asset_counts['Available'] ?? 0);
         $total_assigned = (int) ($asset_counts['Assigned'] ?? 0);
-        $total_repair = (int) ($asset_counts['For repair'] ?? 0);
+        $total_repair = (int) ($asset_counts['For Repair'] ?? 0);
         $total_decommissioned = (int) ($asset_counts['Decommissioned'] ?? 0);
         $total_lost = (int) ($asset_counts['Lost'] ?? 0);
         $department = Department::where('is_active', true)->get();
