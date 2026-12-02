@@ -125,27 +125,9 @@ class AssetImportController extends Controller
 
             // Excel serial date
             if (is_numeric($value)) {
-                $tempDate = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject(
+                return \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject(
                     (float) $value
-                );
-
-                $excelMonth = (int) $tempDate->format('n');
-                $excelDay   = (int) $tempDate->format('j');
-                $excelYear  = (int) $tempDate->format('Y');
-
-                // Panatilihin ang custom na month/day flip para sa file mo
-                if ($excelDay <= 12) {
-                    try {
-                        return \Carbon\Carbon::createFromFormat(
-                            '!n/j/Y',
-                            "{$excelDay}/{$excelMonth}/{$excelYear}"
-                        )->format('Y-m-d');
-                    } catch (\InvalidArgumentException $e) {
-                        return $tempDate->format('Y-m-d');
-                    }
-                }
-
-                return $tempDate->format('Y-m-d');
+                )->format('Y-m-d');
             }
 
             // MM/DD/YY o MM/DD/YYYY
