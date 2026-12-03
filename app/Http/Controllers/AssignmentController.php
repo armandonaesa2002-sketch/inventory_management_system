@@ -24,6 +24,9 @@ class AssignmentController extends Controller
     }
     public function assign_user(Request $request)
     {
+        $request->validate([
+            'phone_number' => 'nullable|digits:100',
+        ]);
 
         DB::transaction(function () use ($request) {
             $assignment = Assignment::create([
@@ -34,7 +37,8 @@ class AssignmentController extends Controller
                 'designation' => $request->designation,
                 'inclusion' => $request->inclusion,
                 'preparedby_id' => $request->prepared_by,
-                'release_date' => now()
+                'release_date' => now(),
+                'phone_number' => $request->phone_number,
             ]);
             // dd($assignment);
 

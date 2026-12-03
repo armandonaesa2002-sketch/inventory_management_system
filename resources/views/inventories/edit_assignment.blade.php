@@ -26,6 +26,7 @@
                 {{ session('info') }}
             </div>
             @endif
+            
             @php
             $assignment = $data['assignment'];
             $department = $data['department'];
@@ -57,7 +58,7 @@
                         <select name="assignment[department_id]" class="select" required>
                             <option value="">Select Department</option>
                             @foreach($department as $departments)
-                            <option value="{{$departments->id}}" {{old('assignment.department_id', $assignment->department_id == $departments->id ? 'selected' : '')}}>{{$departments->name}}</option>
+                            <option value="{{$departments->id}}" {{old('assignment.department_id', $assignment->department_id) == $departments->id ? 'selected' : ''}}>{{$departments->name}}</option>
                             @endforeach
                         </select>
                     </div>
@@ -96,6 +97,10 @@
                     <div class="form-group">
                         <label>Release Date</label>
                         <input type="date" name="assignment[release_date]" class="input" value="{{$assignment->release_date?->format('Y-m-d') ?? ''}}">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" name="assignment[phone_number]" class="input" value="{{$assignment->phone_number}}" placeholder="Phone number">
                     </div>
                 </div>
 

@@ -24,6 +24,8 @@
                 @csrf
                 @method('put')
 
+                
+
                 <div class="form-group">
                     <label for="asset_id">Device Assignment</label>
                     <select name="asset_id" id="asset_id" class="select" required>
@@ -85,6 +87,12 @@
                         </select>
                     </div>
 
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone_number">Phone Number</label>
+                        <input type="text" name="phone_number" id="phone_number" class="input">
+                    </div>
                 </div>
 
                 <div class="step-actions">

@@ -21,6 +21,7 @@ class Assignment extends Model
         'inclusion',
         'preparedby_id',
         'release_date',
+        'phone_number',
     ];
 
     protected function casts(): array

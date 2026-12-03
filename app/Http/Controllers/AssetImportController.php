@@ -393,6 +393,7 @@ class AssetImportController extends Controller
                             'status' => 'In Use',
                             'preparedby_id' => $preparedById,
                             'release_date' => $parseDate($row['release_date'] ?? null),
+                            'phone_number' => $getValue('phone_number'),
                         ]);
                     }
                 });
