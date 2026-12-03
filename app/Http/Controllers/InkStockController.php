@@ -101,7 +101,7 @@ class InkStockController extends Controller
             'in' => $request->ink_stock,
             'out' => 0
         ]);
-        return redirect(route('inventory.ink_stock'))->with('success', 'Ink Successfully Added');
+        return redirect(route('inventory.ink_stock'))->with('success', 'Ink Successfully Added')->withFragment('ink_stock');
     }
 
     public function add_multipleink()
@@ -282,10 +282,10 @@ class InkStockController extends Controller
 
 
         /*
-|--------------------------------------------------------------------------
-| SHOW ALL DUPLICATES
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | SHOW ALL DUPLICATES
+    |--------------------------------------------------------------------------
+    */
 
         if (!empty($duplicates)) {
 
@@ -313,11 +313,11 @@ class InkStockController extends Controller
                     : $group['type'];
 
 
-                /*
-        |--------------------------------------------------------------------------
-        | STANDARD COLORS
-        |--------------------------------------------------------------------------
-        */
+    /*
+    |--------------------------------------------------------------------------
+    | STANDARD COLORS
+    |--------------------------------------------------------------------------
+    */
 
                 foreach ($group['colors'] ?? [] as $color) {
 
@@ -345,11 +345,11 @@ class InkStockController extends Controller
                 }
 
 
-                /*
-        |--------------------------------------------------------------------------
-        | CUSTOM / ADDITIONAL COLORS
-        |--------------------------------------------------------------------------
-        */
+    /*
+    |--------------------------------------------------------------------------
+    | CUSTOM / ADDITIONAL COLORS
+    |--------------------------------------------------------------------------
+    */
 
                 foreach ($group['custom_colors'] ?? [] as $color) {
 
@@ -379,7 +379,7 @@ class InkStockController extends Controller
         });
 
         return redirect(route('inventory.ink_stock'))
-            ->with('success', 'Ink Successfully Added');
+            ->with('success', 'Ink Successfully Added')->withFragment('ink_stock');
     }
     public function edit_ink(InkStock $ink)
     {
@@ -413,7 +413,7 @@ class InkStockController extends Controller
         } else {
             return back()->with('info', 'No Change Made');
         }
-        return redirect()->route('inventory.ink_stock')->with('success', 'Ink Updated Successfully!');
+        return redirect()->route('inventory.ink_stock')->with('success', 'Ink Updated Successfully!')->withFragment('ink_stock');
     }
     public function delete_ink(InkStock $ink)
     {
@@ -422,7 +422,7 @@ class InkStockController extends Controller
     public function remove_ink(InkStock $ink)
     {
         $ink->delete();
-        return redirect(route('inventory.ink_stock'))->with('success', 'Ink Successfully Deleted!');
+        return redirect(route('inventory.ink_stock'))->with('success', 'Ink Successfully Deleted!')->withFragment('ink_stock');
     }
 
     public function transaction_form()
@@ -600,6 +600,6 @@ class InkStockController extends Controller
                 ]);
             }
         });
-        return redirect(route('inventory.ink_stock'))->with('success-transaction', 'Ink Transaction(s) saved successfully');
+        return redirect(route('inventory.ink_stock'))->with('success-transaction', 'Ink Transaction(s) saved successfully')->withFragment('ink_transaction');
     }
 }
