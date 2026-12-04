@@ -24,9 +24,6 @@ class AssignmentController extends Controller
     }
     public function assign_user(Request $request)
     {
-        $request->validate([
-            'phone_number' => 'nullable|digits:100',
-        ]);
 
         DB::transaction(function () use ($request) {
             $assignment = Assignment::create([
@@ -247,6 +244,9 @@ class AssignmentController extends Controller
         if ($asset->device_type->identifier) {
             $label = "PRODUCT KEY";
             $serial = $asset->software->product_key_os;
+        }
+        if($asset->device_type->code == 'cp'){
+            $label = "IMEI";
         }
         $combined_description = $asset->item_description;
         if ($assignment->inclusion) {
