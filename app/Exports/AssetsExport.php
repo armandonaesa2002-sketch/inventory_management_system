@@ -30,7 +30,7 @@ class AssetsExport implements FromCollection, WithHeadings, WithEvents
             'hardware',
             'software',
             'assignment',
-            'currentAssignment'
+            'currentAssignment.department'
         ]);
 
         if ($this->search) {
@@ -40,11 +40,14 @@ class AssetsExport implements FromCollection, WithHeadings, WithEvents
                 $query->where('asset_tag', 'like', "%{$search}%")
                     ->orWhere('serial_number', 'like', "%{$search}%")
                     ->orWhere('brand', 'like', "%{$search}%")
-                    ->orWhere('model', 'like', "%{$search}%");
-                })
-                ->orWhereHas('currentAssignment', function ($assignmentQuery) use ($search) {
-                    $assignmentQuery->where('user_name', 'like', "%{$search}%");
-                });
+                    ->orWhere('model', 'like', "%{$search}%")
+                    ->orWhereHas('currentAssignment', function ($assignmentQuery) use ($search) {
+                        $assignmentQuery->where('user_name', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('currentAssignment.department', function ($departmentQuery) use ($search) {
+                        $departmentQuery->where('name', 'like', "%{$search}%");
+                    });
+            });
         }
 
         if ($this->device_type) {
@@ -90,7 +93,7 @@ class AssetsExport implements FromCollection, WithHeadings, WithEvents
                 $asset->vendor,
                 $asset->remarks,
                 $asset->id,
-                
+
 
 
             ];
@@ -147,7 +150,7 @@ class AssetsExport implements FromCollection, WithHeadings, WithEvents
                     $sheet->getColumnDimension($columnLetter)->setAutoSize(true);
                 }
 
-                    // Wrap text for Item Description (example: Column B)
+                // Wrap text for Item Description (example: Column B)
                 $sheet->getStyle('C2:C' . $lastRow)
                     ->getAlignment()
                     ->setWrapText(true);
@@ -155,7 +158,6 @@ class AssetsExport implements FromCollection, WithHeadings, WithEvents
                 // Set fixed width for Item Description
                 $sheet->getColumnDimension('C')->setAutoSize(false);
                 $sheet->getColumnDimension('C')->setWidth(80);
-
             },
         ];
     }

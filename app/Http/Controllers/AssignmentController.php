@@ -245,7 +245,7 @@ class AssignmentController extends Controller
             $label = "PRODUCT KEY";
             $serial = $asset->software->product_key_os;
         }
-        if($asset->device_type->code == 'cp'){
+        if ($asset->device_type->code == 'cp') {
             $label = "IMEI";
         }
         $combined_description = $asset->item_description;
@@ -255,12 +255,12 @@ class AssignmentController extends Controller
 
         $template->setValue('label', $label);
         $template->setValue('item_description', $combined_description);
-        $template->setValue('user_name', $assignment->user_name);
-        $template->setValue('department', $department->name);
-        $template->setValue('designation', $assignment->designation);
-        $template->setValue('remarks', $remarks);
-        $template->setValue('it_name', $prepared_by->name);
-        $template->setValue('serial_number', $serial);
+        $template->setValue('user_name', htmlspecialchars($assignment->user_name ?? '', ENT_QUOTES | ENT_XML1, 'UTF-8'));
+        $template->setValue('department', htmlspecialchars($department->name ?? '', ENT_QUOTES | ENT_XML1, 'UTF-8'));
+        $template->setValue('designation', htmlspecialchars($assignment->designation ?? '', ENT_QUOTES | ENT_XML1, 'UTF-8'));
+        $template->setValue('remarks', htmlspecialchars($remarks ?? '', ENT_QUOTES | ENT_XML1, 'UTF-8'));
+        $template->setValue('it_name', htmlspecialchars($prepared_by->name ?? '', ENT_QUOTES | ENT_XML1, 'UTF-8'));
+        $template->setValue('serial_number', htmlspecialchars($serial ?? '', ENT_QUOTES | ENT_XML1, 'UTF-8'));
         $template->setValue('created_at', $assignment->created_at->format('m/d/Y'));
 
         $fileName = 'Liability_Form_' .
