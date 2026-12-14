@@ -121,6 +121,10 @@
                                     <option value="Out of Stock" {{ request('ink_status') == 'Out of Stock' ? 'selected' : '' }}>
                                         Out of Stock
                                     </option>
+                                    <option value="critical"
+                                        {{ request('ink_status') == 'critical' ? 'selected' : '' }}>
+                                        Low Stock & Out of Stock
+                                    </option>
                                 </select>
 
                                 <button type="submit" class="btn btn-primary">
@@ -133,6 +137,10 @@
                                 </a>
                                 @endif
                             </form>
+                            <a href="{{ route('inventory.ink_export', [
+                                'search' => request('inkstock_search'),
+                                'status' => request('ink_status'),
+                            ]) }}" class="btn btn-primary @if($data['ink_stock']->isEmpty()) display_none @endif">Export Excel</a>
                             <a class="btn btn-primary" href="{{route('inventory.add_ink_page')}}">+ Add Ink</a>
                             <a class="btn btn-primary" href="{{route('inventory.add_multipleink')}}">+ Add Multiple Ink</a>
                         </div>

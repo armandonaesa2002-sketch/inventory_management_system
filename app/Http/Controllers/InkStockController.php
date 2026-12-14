@@ -7,6 +7,9 @@ use App\Models\InkTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Exports\InkStockExport;
+use Maatwebsite\Excel\Facades\Excel;
+
 
 class InkStockController extends Controller
 {
@@ -25,7 +28,12 @@ class InkStockController extends Controller
         }
 
         if ($request->filled('ink_status')) {
-            $ink_stock_query->where('status', $request->ink_status);
+            if($request->ink_status == 'critical'){
+
+                $ink_stock_query->whereIn('status', ['Low Stock', 'Out of Stock']);
+            } else {
+                $ink_stock_query->where('status', $request->ink_status);
+            }
         }
         $ink_stock = $ink_stock_query->paginate(10, ['*'], 'ink_stock_page')->withQueryString();
 
@@ -601,5 +609,15 @@ class InkStockController extends Controller
             }
         });
         return redirect(route('inventory.ink_stock'))->with('success-transaction', 'Ink Transaction(s) saved successfully')->withFragment('ink_transaction');
+    }
+    public function ink_export(Request $request)
+    {
+        return Excel::download(
+            new InkStockExport(
+                $request->search,
+                $request->status
+            ),
+            'ink_export_' . now()->format('Y-m-d_His') . '.xlsx'
+        );
     }
 }
