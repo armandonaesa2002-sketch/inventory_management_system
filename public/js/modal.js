@@ -63,7 +63,8 @@ function openEditDatatypeModal(button) {
     document.getElementById("code").value = button.dataset.code;
     document.getElementById("name").value = button.dataset.name;
     document.getElementById("asset_prefix").value = button.dataset.prefix;
-    document.getElementById("asset_identifier").value = button.dataset.identifier;
+    document.getElementById("asset_identifier").value =
+        button.dataset.identifier;
 
     document.getElementById("has_hardware").checked =
         button.dataset.hardware === "1";
@@ -274,7 +275,7 @@ document.addEventListener("keydown", function (event) {
     }
 });
 
-//PREPAREDBY MODAL
+//DASHBOARD BREAKDOWN MODAL
 function openBreakdownModal() {
     document.getElementById("breakdownModal").style.display = "block";
 }
@@ -288,5 +289,50 @@ document.addEventListener("click", function (event) {
 
     if (modal && event.target === modal) {
         closebreakdownModal();
+    }
+});
+
+//USER MANAGEMENT MODAL
+function openUserModal() {
+    const form = document.getElementById("userForm");
+
+    document.getElementById("userModalTitle").textContent = "Add Account";
+
+    document.getElementById("userModalText").textContent =
+        "Configure a new account.";
+
+    document.getElementById("userMethod").value = "POST";
+    document.getElementById("userSubmit").textContent = "Save Account";
+
+    form.reset();
+
+    document.getElementById("addUserModal").style.display = "block";
+}
+function closeUserModal() {
+    const modal = document.getElementById("addUserModal");
+    const form = document.getElementById("userForm");
+
+    modal.style.display = "none";
+    form.reset();
+
+    const message = document.getElementById("userMessage");
+    if (message) {
+        message.style.display = "none";
+    }
+}
+
+// Close kapag nag-click sa labas ng modal
+document.addEventListener("click", function (event) {
+    const modal = document.getElementById("addUserModal");
+
+    if (modal && event.target === modal) {
+        closeUserModal();
+    }
+});
+
+// Close kapag pinindot ang Escape
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+        closeUserModal();
     }
 });

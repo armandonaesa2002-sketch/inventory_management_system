@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Permission;
 
 class SettingsController extends Controller
 {
@@ -25,11 +26,15 @@ class SettingsController extends Controller
         // $asset_import_batches = AssetImportBatch::all();
         $asset_import_batch = AssetImportBatch::query()->paginate(10, ['*'], 'page_number')->withQueryString()->fragment('import_alert');
         $user = Auth::user();
+
+        $users = User::orderBy('id', 'asc')->get();
+
         $data = array_merge(compact(
             'device_types',
             'departments',
             'preparedby_options',
             'user',
+            'users',
             'asset_import_batch'
         ));
         return view('inventories.settings', compact('data'));
@@ -343,5 +348,162 @@ class SettingsController extends Controller
         ]);
 
         return back()->with('success-password', 'Password changed successfully!');
+    }
+
+    private function defaultPermissions($role)
+    {
+        $permissions = [
+
+            // ADMIN - Full operational access
+            'admin' => [
+                // Dashboard - Assets
+                'view_assets',
+                'create_asset',
+                'create_multiple_assets',
+                'edit_asset',
+                'delete_asset',
+                'import_assets',
+                'export_assets',
+
+                // User Assignment
+                'view_assignments',
+                'assign_assets',
+                'edit_assignments',
+                'delete_assignments',
+                'return_assets',
+                'undo_assignments',
+                'complete_repairs',
+                'download_liability',
+
+                // Repair History
+                'view_repair_history',
+
+                // Ink Stock
+                'view_ink_stock',
+                'manage_ink_stock',
+                'export_ink',
+                'view_ink_transactions',
+                'manage_ink_transactions',
+
+                // Settings - Configurations
+                'view_device_types',
+                'manage_device_types',
+                'deactivate_device_types',
+                'view_departments',
+                'manage_departments',
+                'deactivate_departments',
+                'view_prepared_by',
+                'manage_prepared_by',
+                'deactivate_prepared_by',
+
+                // Import Batch
+                'view_import_batches',
+                'revert_import_batches',
+
+                // Account Settings
+                'edit_own_profile',
+                'change_own_password',
+
+                // User Management
+                'view_users',
+                'create_users',
+                'edit_users',
+                'delete_users',
+                'change_user_status',
+                'assign_user_roles',
+                'manage_user_permissions',
+            ],
+
+            // STAFF - Operational access, limited management
+            'staff' => [
+                // Dashboard - Assets
+                'view_assets',
+                'create_asset',
+                'create_multiple_assets',
+                'edit_asset',
+
+                // User Assignment
+                'view_assignments',
+                'assign_assets',
+                'edit_assignments',
+                'return_assets',
+                'complete_repairs',
+                'download_liability',
+
+                // Repair History
+                'view_repair_history',
+
+                // Ink Stock
+                'view_ink_stock',
+                'manage_ink_stock',
+                'view_ink_transactions',
+                'manage_ink_transactions',
+
+                // Account Settings
+                'edit_own_profile',
+                'change_own_password',
+            ],
+
+            // GUEST - View only
+            'guest' => [
+                // Dashboard - Assets
+                'view_assets',
+
+                // User Assignment
+                'view_assignments',
+
+                // Repair History
+                'view_repair_history',
+
+                // Ink Stock
+                'view_ink_stock',
+                'view_ink_transactions',
+
+                // Account Settings
+                'edit_own_profile',
+                'change_own_password',
+            ],
+        ];
+
+        return $permissions[$role] ?? [];
+    }
+
+    public function create_account(Request $request)
+    {
+        $validator = Validator::make($request->all(),[
+            'username' => 'required|string|max:255|unique:users,name',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:8',
+            'role' => ['required', Rule::in(['admin', 'staff', 'guest'])],
+        ]);
+        if ($validator->fails()) {
+            return back()
+                ->withErrors($validator, 'user')
+                ->withInput()
+                ->with('user_form_mode', 'add_user')->withFragment('user_alert');
+        }
+
+        $validated = $validator->validated();
+
+        DB::transaction(function () use ($validated) {
+
+            $user = User::create([
+                'name' => $validated['username'],
+                'email' => $validated['email'],
+                'password' => $validated['password'],
+                'role' => $validated['role'],
+                'status' => true,
+                'is_protected' => false,
+            ]);
+
+            $permissionIds = Permission::whereIn(
+                'name',
+                $this->defaultPermissions($validated['role'])
+            )->pluck('id');
+
+            $user->permissions()->sync($permissionIds);
+        });
+
+        return back()->with('user-success', 'User created successfully.')->withFragment('user_alert');
     }
 }

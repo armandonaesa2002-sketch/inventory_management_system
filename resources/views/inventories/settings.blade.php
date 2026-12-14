@@ -684,13 +684,6 @@
                 <section class="card" id="import_alert">
                     <div class="section-header">
                         <h2>Import Batch History</h2>
-                        <!-- <div class="section-header-actions">
-                            <button type="button"
-                                class="btn btn-primary"
-                                onclick="openPreparedbyModal()">
-                                + Add Name
-                            </button>
-                        </div> -->
                     </div>
 
 
@@ -765,90 +758,202 @@
                         {{ $data['asset_import_batch']->links() }}
                     </div>
 
-                    @if ($errors->preparedby->any() && session('edit_preparedby_id'))
+                </section>
+                <!-- User management -->
+                <section class="card" id="user_alert">
+                    <div class="section-header">
+                        <h2>User Management</h2>
+                        <div class="section-header-actions">
+                            <button type="button"
+                                class="btn btn-primary"
+                                onclick="openUserModal()">
+                                + Add User
+                            </button>
+                        </div>
+                    </div>
+
+
+                    @if(session('user-success'))
+                    <div class="alert alert-success">
+                        {{ session('user-success') }}
+                    </div>
+                    @endif
+
+                    @if(session('user-error'))
+                    <div class="alert alert-danger">
+                        {{ session('user-error') }}
+                    </div>
+                    @endif
+                    <div class="table-wrapper">
+                        <table class="table">
+                            <thead class="caps">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Account Type</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($data['users'] as $user)
+                                    <tr>
+                                        <td>{{ $user->id }}</td>
+                                        <td>{{ $user->name }}</td>
+                                        <td>{{ $user->email }}</td>
+                                        <td>{{ ucfirst($user->role) }}</td>
+                                        <td>
+                                            {{ $user->status ? 'Active' : 'Inactive' }}
+                                        </td>
+                                        <td>
+                                            @if($user->is_protected)
+                                                <span class="badge bg-success">
+                                                    Main Admin
+                                                </span>
+                                            @else
+                                                <span class="badge bg-secondary">
+                                                    Regular Account
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if(!$user->is_protected)
+                                                <button class="btn btn-sm btn-primary">
+                                                    Edit
+                                                </button>
+
+                                                <button class="btn btn-sm btn-danger">
+                                                    Delete
+                                                </button>
+                                            @else
+                                                <span class="text-muted">
+                                                    Protected
+                                                </span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="7" class="text-center">
+                                            No users found.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    
+
+                    @if ($errors->user->any() && session('edit_user_id'))
                     <script>
                         document.addEventListener('DOMContentLoaded', function() {
                             const button = document.querySelector(
-                                `[data-prepid="{{ session('edit_preparedby_id') }}"]`
+                                `[data-prepid="{{ session('edit_user_id') }}"]`
                             );
 
                             if (button) {
-                                openEditPreparedbyModal(button);
+                                openEditUserModal(button);
                             }
                         });
                     </script>
 
-                    @elseif (session('info-preparedby') && session('edit_preparedby_id'))
+                    @elseif (session('info-user') && session('edit_user_id'))
                     <script>
                         document.addEventListener('DOMContentLoaded', function() {
                             const button = document.querySelector(
-                                `[data-prepid="{{ session('edit_preparedby_id') }}"]`
+                                `[data-prepid="{{ session('edit_user_id') }}"]`
                             );
 
                             if (button) {
-                                openEditPreparedbyModal(button);
+                                openEditUserModal(button);
                             }
                         });
                     </script>
                     @endif
-                    <!-- {{-- ADD PREPARED BY MODAL --}} -->
-                    <div id="addPreparedbyModal" class="modal">
+                    <!-- {{-- ADD USER ACCOUNT MODAL --}} -->
+                    <div id="addUserModal" class="modal">
                         <div class="modal-content">
 
                             <button type="button"
                                 class="modal-close"
-                                onclick="closePreparedbyModal()">
+                                onclick="closeUserModal()">
                                 &times;
                             </button>
 
-                            <h2 class="modal-title" id="preparedbyModalTitle">Add Prepared by</h2>
-                            <p class="modal-text" id="preparedbyModalText">Configure a new name.</p>
+                            <h2 class="modal-title" id="userModalTitle">Add New Account</h2>
+                            <p class="modal-text" id="userModalText">Configure a new account.</p>
 
-                            <form action="{{route('preparedby')}}" id="preparedbyForm" method="POST">
-                                @if ($errors->preparedby->any())
-                                <div class="alert alert-danger" id="preparedbyMessage">
+                            <form action="{{route('create_account')}}" id="userForm" method="POST">
+                                @if ($errors->user->any())
+                                <div class="alert alert-danger" id="userMessage">
 
-                                    @foreach ($errors->preparedby->all() as $error)
+                                    @foreach ($errors->user->all() as $error)
                                     <p>{{ $error }}</p>
                                     @endforeach
 
                                 </div>
                                 @endif
-                                @if (session('info-preparedby'))
-                                <div class="alert alert-success" id="preparedbyMessage">
-                                    {{ session('info-preparedby') }}
+                                @if (session('info-user'))
+                                <div class="alert alert-success" id="userMessage">
+                                    {{ session('info-user') }}
                                 </div>
                                 @endif
 
-                                @if ($errors->preparedby->any() && session('preparedby_form_mode') === 'add_preparedby')
+                                @if ($errors->user->any() && session('user_form_mode') === 'add_user')
                                 <script>
                                     document.addEventListener('DOMContentLoaded', function() {
-                                        document.getElementById('addPreparedbyModal').style.display = 'block';
+                                        document.getElementById('addUserModal').style.display = 'block';
                                     });
                                 </script>
                                 @endif
 
                                 @csrf
-                                <input type="hidden" id="preparedbyMethod" name="_method" value="POST">
+                                <input type="hidden" id="userMethod" name="_method" value="POST">
                                 <div class="form-row">
 
                                     <div class="form-group">
-                                        <label for="prep_code">Code</label>
-                                        <input type="text" id="prep_code" class="input" name="prep_code"
+                                        <label for="username">User Name</label>
+                                        <input type="text" id="username" class="input" name="username"
                                             required>
                                     </div>
                                     <div class="form-group">
-                                        <label for="prep_name">Name</label>
-                                        <input type="text" id="prep_name" class="input" name="prep_name"
+                                        <label for="email">Email</label>
+                                        <input type="email" id="email" class="input" name="email"
                                             required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+
+                                    <div class="form-group">
+                                        <label for="password">Password</label>
+                                        
+                                            <input type="password" id="password" class="input" name="password" required>
+                                            <button type="button" class="toggle-password1"
+                                                onclick="togglePassword('password', this)"
+                                                aria-label="Show password">
+                                                show
+                                            </button>
+                                        
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="role">Role</label>
+                                        <select name="role" id="role" class="input" required>
+                                            <option value="" selected>Select Role</option>
+                                            <option value="admin">Admin</option>
+                                            <option value="staff">Staff</option>
+                                            <option value="guest">Guest</option>
+                                        </select>
+                                        
                                     </div>
                                 </div>
 
                                 <div style="display: flex; gap: 10px; margin-top: 18px;">
-                                    <button type="submit" id="preparedbySubmit" class="btn btn-primary">
-                                        Save Name
+                                    <button type="submit" id="userSubmit" class="btn btn-primary">
+                                        Save Account
                                     </button>
-                                    <button type="button" class="btn btn-outline" onclick="closePreparedbyModal()">Cancel</button>
+                                    <button type="button" class="btn btn-outline" onclick="closeUserModal()">Cancel</button>
                                 </div>
 
                             </form>

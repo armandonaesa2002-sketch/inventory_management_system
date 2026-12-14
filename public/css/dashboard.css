@@ -398,6 +398,7 @@ a {
 
 /* FORM ELEMENTS */
 .form-group {
+    position: relative;
     margin-bottom: 10px;
 }
 
@@ -1582,4 +1583,19 @@ a {
     font-size: 13px;
     color: #0ea5e9;
     cursor: pointer;
+}
+.stats-grid .stat-card .stat-sublabel2 {
+    font-size: 13px;
+    color: #f97316;
+    cursor: pointer;
+}
+.toggle-password1 {
+    position: absolute;
+    right: 5px;
+    top: 27px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    color: #374151;
 }

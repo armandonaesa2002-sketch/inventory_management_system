@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             DeviceTypeSeeder::class,
             PreparedbyAndDepartmentSeeder::class,
+            PermissionSeeder::class,
         ]);
     }
 }
