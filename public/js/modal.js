@@ -296,6 +296,10 @@ document.addEventListener("click", function (event) {
 function openUserModal() {
     const form = document.getElementById("userForm");
 
+    form.reset();
+
+    form.action = "/create_account";
+
     document.getElementById("userModalTitle").textContent = "Add Account";
 
     document.getElementById("userModalText").textContent =
@@ -304,7 +308,9 @@ function openUserModal() {
     document.getElementById("userMethod").value = "POST";
     document.getElementById("userSubmit").textContent = "Save Account";
 
-    form.reset();
+    document.getElementById("userPermissionsSection").style.display = "none";
+
+    document.getElementById("password").required = true;
 
     document.getElementById("addUserModal").style.display = "block";
 }
@@ -319,6 +325,43 @@ function closeUserModal() {
     if (message) {
         message.style.display = "none";
     }
+}
+
+function openEditUserModal(button) {
+    const id = button.dataset.userid;
+    const form = document.getElementById("userForm");
+
+    form.action = `/update_account/${id}`;
+
+    document.getElementById("userModalTitle").textContent = "Edit Account";
+
+    document.getElementById("userModalText").textContent =
+        "Update the selected account.";
+
+    document.getElementById("userMethod").value = "PUT";
+    document.getElementById("userSubmit").textContent = "Update Information";
+
+    document.getElementById("username").value = button.dataset.username;
+    document.getElementById("email").value = button.dataset.useremail;
+    document.getElementById("role").value = button.dataset.role;
+
+    // Show permissions
+    document.getElementById("userPermissionsSection").style.display = "block";
+
+    // Get assigned permissions
+    const permissions = JSON.parse(button.dataset.permissions || "[]");
+
+    // Reset all permission checkboxes
+    document
+        .querySelectorAll('input[name="permissions[]"]')
+        .forEach((checkbox) => {
+            checkbox.checked = permissions.includes(checkbox.value);
+        });
+
+    // Password is optional when editing
+    document.getElementById("password").required = false;
+
+    document.getElementById("addUserModal").style.display = "block";
 }
 
 // Close kapag nag-click sa labas ng modal

@@ -27,7 +27,7 @@ class SettingsController extends Controller
         $asset_import_batch = AssetImportBatch::query()->paginate(10, ['*'], 'page_number')->withQueryString()->fragment('import_alert');
         $user = Auth::user();
 
-        $users = User::orderBy('id', 'asc')->get();
+        $users = User::with('permissions')->orderBy('id', 'asc')->get();
 
         $data = array_merge(compact(
             'device_types',
@@ -505,5 +505,86 @@ class SettingsController extends Controller
         });
 
         return back()->with('user-success', 'User created successfully.')->withFragment('user_alert');
+    }
+    public function update_account(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        // Protect Main Admin
+        if ($user->is_protected) {
+            return back()->with('info-user', 'This account is protected.')
+                ->with('edit_user_id', $user->id);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'username' => ['required','string','max:255', Rule::unique('users', 'name')->ignore($user->id)],
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'role' => 'required|in:admin,staff,guest',
+            'password' => 'nullable|string|min:8',
+            'permissions' => 'nullable|array',
+            'permissions.*' => 'exists:permissions,name',
+        ]);
+        if ($validator->fails()) {
+            return back()
+                ->withErrors($validator, 'user')
+                ->withInput()
+                ->with('edit_user_id', $user->id)->withFragment('user_alert');
+        }
+        $validated = $validator->validated();
+
+        $roleChanged = $user->role !== $validated['role'];
+
+        $permissionNames = $roleChanged
+            ? $this->defaultPermissions($validated['role'])
+            : ($validated['permissions'] ?? []);
+
+        $permissionIds = Permission::whereIn(
+            'name',
+            $permissionNames
+        )->pluck('id');
+
+        $currentPermissions = $user->permissions()
+            ->pluck('permissions.name')
+            ->sort()
+            ->values()
+            ->all();
+
+        $newPermissions = collect($permissionNames)
+            ->sort()
+            ->values()
+            ->all();
+
+        $hasChanges =
+            $user->name !== $validated['username'] ||
+            $user->email !== $validated['email'] ||
+            $roleChanged ||
+            !empty($validated['password']) ||
+            $currentPermissions !== $newPermissions;
+
+        if (!$hasChanges) {
+            return back()
+                ->with('info-user', 'No changes detected.')
+                ->with('edit_user_id', $user->id)->withFragment('user_alert');
+        }
+
+        DB::transaction(function () use ($validated, $user, $permissionIds) {
+
+            $user->update([
+                'name' => $validated['username'],
+                'email' => $validated['email'],
+                'role' => $validated['role'],
+            ]);
+
+            // Update password only if provided
+            if (!empty($validated['password'])) {
+                $user->update([
+                    'password' => $validated['password'],
+                ]);
+            }
+
+            $user->permissions()->sync($permissionIds);
+        });
+
+        return back()->with('user-success', 'User account updated successfully.')->withFragment('user_alert');
     }
 }

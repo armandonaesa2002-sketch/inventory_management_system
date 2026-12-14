@@ -1599,3 +1599,13 @@ a {
     font-size: 13px;
     color: #374151;
 }
+
+#permissionContainer {
+    max-height: 200px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-top: 10px;
+}

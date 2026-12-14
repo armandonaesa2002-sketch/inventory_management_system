@@ -820,7 +820,14 @@
                                         </td>
                                         <td>
                                             @if(!$user->is_protected)
-                                                <button class="btn btn-sm btn-primary">
+                                                <button type="button"
+                                                    class="btn btn-sm btn-outline"
+                                                    onclick="openEditUserModal(this)"
+                                                    data-userid="{{ $user->id }}"
+                                                    data-username="{{ $user->name }}"
+                                                    data-useremail="{{ $user->email }}"
+                                                    data-role="{{ $user->role }}"
+                                                    data-permissions='@json($user->permissions->pluck("name"))'>
                                                     Edit
                                                 </button>
 
@@ -850,7 +857,7 @@
                     <script>
                         document.addEventListener('DOMContentLoaded', function() {
                             const button = document.querySelector(
-                                `[data-prepid="{{ session('edit_user_id') }}"]`
+                                `[data-userid="{{ session('edit_user_id') }}"]`
                             );
 
                             if (button) {
@@ -863,7 +870,7 @@
                     <script>
                         document.addEventListener('DOMContentLoaded', function() {
                             const button = document.querySelector(
-                                `[data-prepid="{{ session('edit_user_id') }}"]`
+                                `[data-userid="{{ session('edit_user_id') }}"]`
                             );
 
                             if (button) {
@@ -945,6 +952,309 @@
                                             <option value="staff">Staff</option>
                                             <option value="guest">Guest</option>
                                         </select>
+                                        
+                                    </div>
+                                </div>
+                                <!-- USER PERMISSIONS -->
+                                <div id="userPermissionsSection" style="display: none;">
+
+                                    <h4>Account Permissions</h4>
+                                    <p class="text-muted">
+                                        Customize the access permissions of this user.
+                                    </p>
+
+                                    <div id="permissionContainer">
+
+                                        <!-- DASHBOARD - ASSETS -->
+                                        <h4>Dashboard - Assets</h4>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="view_assets">
+                                                    View Assets
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="create_asset">
+                                                    Single Add
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="create_multiple_assets">
+                                                    Multiple Add
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="edit_asset">
+                                                    Edit Asset
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="delete_asset">
+                                                    Delete Asset
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="import_assets">
+                                                    Import Assets
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="export_assets">
+                                                    Export Assets
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <h4>Assignment & Repair History</h4>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="view_assignments">
+                                                    View Assignments
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="assign_assets">
+                                                    Assign Assets
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="edit_assignments">
+                                                    Edit
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="delete_assignments">
+                                                    Delete Assignments
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="return_assets">
+                                                    Return Assets
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="undo_assignments">
+                                                    Undo Assignments
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="complete_repairs">
+                                                    Complete Repairs
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="download_liability">
+                                                    Download Liability
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="view_repair_history">
+                                                    Repair History
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <h4>Ink Stock</h4>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="view_ink_stock">
+                                                    View Ink Stock
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="manage_ink_stock">
+                                                    Manage Ink Stock
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="export_ink">
+                                                    Export Ink
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="view_ink_transactions">
+                                                    View Ink Transactions
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="manage_ink_transactions">
+                                                    Manage Ink Transactions
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <h4>Settings Configuration</h4>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="view_device_types">
+                                                    View Device Types
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="manage_device_types">
+                                                    Manage Device Types
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="deactivate_device_types">
+                                                    Deactivate Device Types
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="view_departments">
+                                                    View Departments
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="manage_departments">
+                                                    Manage Departments
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="deactivate_departments">
+                                                    Deactivate Departments
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="view_prepared_by">
+                                                    View Prepared By
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="manage_prepared_by">
+                                                    Manage Prepared By
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="deactivate_prepared_by">
+                                                    Deactivate Prepared By
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <h4>Import Batch History</h4>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="view_import_batches">
+                                                    View Import Batches
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="revert_import_batches">
+                                                    Revert Import Batches
+                                                </label>
+                                            </div>
+                                            
+                                        </div>
+                                        <h4>Account Settings</h4>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="edit_own_profile">
+                                                    Edit Own Profile
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="change_own_password">
+                                                    Change Own Password
+                                                </label>
+                                            </div>
+                                            
+                                        </div>
+                                        <h4>User Management</h4>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="view_users">
+                                                    View Users
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="create_users">
+                                                    Create Users
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="edit_users">
+                                                    Edit Users
+                                                </label>
+                                            </div>
+                                            
+                                        </div>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="delete_users">
+                                                    Delete Users
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="change_user_status">
+                                                    Change User Status
+                                                </label>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="assign_user_roles">
+                                                    Assign User Roles
+                                                </label>
+                                            </div>
+                                            
+                                        </div>
+                                        <div class="form-row2">
+                                            <div class="form-group">
+                                                <label class="radio-label">
+                                                    <input type="checkbox" name="permissions[]" value="manage_user_permissions">
+                                                    Manage User Permissions
+                                                </label>
+                                            </div>
+                                        </div>
                                         
                                     </div>
                                 </div>

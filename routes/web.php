@@ -117,6 +117,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/assets/import/{id}/revert', [AssetImportController::class, 'revert'])->name('assets.import.revert');
     Route::post('/create_account', [SettingsController::class, 'create_account'])->name('create_account');
+    Route::put('/update_account/{id}', [SettingsController::class, 'update_account'])->name('update_account');
 
 
 
