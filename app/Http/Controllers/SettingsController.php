@@ -23,20 +23,35 @@ class SettingsController extends Controller
         $device_types = DeviceType::all();
         $departments = Department::all();
         $preparedby_options = PreparedBy::all();
-        // $asset_import_batches = AssetImportBatch::all();
-        $asset_import_batch = AssetImportBatch::query()->paginate(10, ['*'], 'page_number')->withQueryString()->fragment('import_alert');
+
+        $asset_import_batch = AssetImportBatch::query()
+            ->paginate(10, ['*'], 'page_number')
+            ->withQueryString()
+            ->fragment('import_alert');
+
         $user = Auth::user();
 
-        $users = User::with('permissions')->orderBy('id', 'asc')->get();
+        $isMainAdmin = $user->is_protected && $user->role === 'admin';
 
-        $data = array_merge(compact(
+        $canViewUsers = $isMainAdmin ||
+            $user->permissions()
+                ->where('name', 'view_users')
+                ->exists();
+
+        $users = $canViewUsers
+            ? User::with('permissions')->orderBy('id', 'asc')->get()
+            : collect();
+
+        $data = compact(
             'device_types',
             'departments',
             'preparedby_options',
             'user',
             'users',
-            'asset_import_batch'
-        ));
+            'asset_import_batch',
+            'canViewUsers'
+        );
+
         return view('inventories.settings', compact('data'));
     }
     public function add_device_type(Request $request)
@@ -485,6 +500,13 @@ class SettingsController extends Controller
 
         $validated = $validator->validated();
 
+        if (
+            $validated['role'] === 'admin' &&
+            !$this->isMainAdmin()
+        ) {
+            abort(403, 'Only the Main Admin can create Admin accounts.');
+        }
+
         DB::transaction(function () use ($validated) {
 
             $user = User::create([
@@ -510,6 +532,10 @@ class SettingsController extends Controller
     {
         $user = User::findOrFail($id);
 
+        if (!$this->canManageUser($user)) {
+            abort(403, 'You are not allowed to edit this account.');
+        }
+
         // Protect Main Admin
         if ($user->is_protected) {
             return back()->with('info-user', 'This account is protected.')
@@ -532,7 +558,27 @@ class SettingsController extends Controller
         }
         $validated = $validator->validated();
 
+        // ROLE AUTHORIZATION CHECKS
         $roleChanged = $user->role !== $validated['role'];
+
+        // Only Main Admin can promote Staff/Guest to Admin
+        if (
+            $roleChanged &&
+            $validated['role'] === 'admin' &&
+            !$this->isMainAdmin()
+        ) {
+            abort(403, 'Only the Main Admin can promote users to Admin.');
+        }
+
+        // Only Main Admin can demote an Additional Admin
+        if (
+            $user->role === 'admin' &&
+            !$user->is_protected &&
+            $validated['role'] !== 'admin' &&
+            !$this->isMainAdmin()
+        ) {
+            abort(403, 'Only the Main Admin can change an Admin role.');
+        }
 
         $permissionNames = $roleChanged
             ? $this->defaultPermissions($validated['role'])
@@ -610,6 +656,10 @@ class SettingsController extends Controller
     {
         $user = User::findOrFail($id);
 
+        if (!$this->canManageUser($user)) {
+            abort(403, 'You are not allowed to change this account status.');
+        }
+
         $user->update([
             'status' => !$user->status,
         ]);
@@ -622,7 +672,45 @@ class SettingsController extends Controller
     }
     public function delete_user($id){
         $user = User::findOrFail($id);
+        if (!$this->canManageUser($user)) {
+            abort(403, 'You are not allowed to delete this account.');
+        }
         $user->delete();
         return back()->with('user-success', 'User successfully deleted')->withFragment('user_alert');
+    }
+
+    private function isMainAdmin(): bool
+    {
+        $user = Auth::user();
+
+        return $user !== null
+            && $user->is_protected
+            && $user->role === 'admin';
+    }
+
+    private function canManageUser(User $targetUser): bool
+    {
+        $currentUser = Auth::user();
+
+        if (!$currentUser) {
+            return false;
+        }
+
+        // Main Admin can manage all accounts except own protected account
+        if ($this->isMainAdmin()) {
+            return !$targetUser->is_protected;
+        }
+
+        // Cannot manage own account through User Management
+        if ($currentUser->id === $targetUser->id) {
+            return false;
+        }
+
+        // Additional Admin cannot manage other Admin accounts
+        if ($targetUser->role === 'admin') {
+            return false;
+        }
+
+        return true;
     }
 }

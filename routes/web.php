@@ -117,11 +117,23 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/assets/import/{id}/revert', [AssetImportController::class, 'revert'])->name('assets.import.revert');
     
-    //USER MANAGEMENT 
-    Route::post('/create_account', [SettingsController::class, 'create_account'])->name('create_account');
-    Route::put('/update_account/{id}', [SettingsController::class, 'update_account'])->name('update_account');
-    Route::patch('/user/{id}/toggle', [SettingsController::class, 'toggle_user'])->name('user.toggle');
-    Route::delete('/user/{id}/delete', [SettingsController::class, 'delete_user'])->name('user.delete');
+    // USER MANAGEMENT
+
+Route::post('/create_account', [SettingsController::class, 'create_account'])
+    ->middleware('permission:create_users')
+    ->name('create_account');
+
+Route::put('/update_account/{id}', [SettingsController::class, 'update_account'])
+    ->middleware('permission:edit_users')
+    ->name('update_account');
+
+Route::patch('/user/{id}/toggle', [SettingsController::class, 'toggle_user'])
+    ->middleware('permission:change_user_status')
+    ->name('user.toggle');
+
+Route::delete('/user/{id}/delete', [SettingsController::class, 'delete_user'])
+    ->middleware('permission:delete_users')
+    ->name('user.delete');
 
 
 

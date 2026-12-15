@@ -760,6 +760,7 @@
 
                 </section>
                 <!-- User management -->
+                 @if($data['canViewUsers'])
                 <section class="card" id="user_alert">
                     <div class="section-header">
                         <h2>User Management</h2>
@@ -1305,6 +1306,7 @@
 
 
                 </section>
+                @endif
 
                 <section class="card settings-card">
                     <div class="section-header" id="account">
