@@ -121,6 +121,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/create_account', [SettingsController::class, 'create_account'])->name('create_account');
     Route::put('/update_account/{id}', [SettingsController::class, 'update_account'])->name('update_account');
     Route::patch('/user/{id}/toggle', [SettingsController::class, 'toggle_user'])->name('user.toggle');
+    Route::delete('/user/{id}/delete', [SettingsController::class, 'delete_user'])->name('user.delete');
 
 
 

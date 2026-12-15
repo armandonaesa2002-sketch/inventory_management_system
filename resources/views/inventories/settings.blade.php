@@ -842,7 +842,7 @@
 
                                                     @if ($user->status)
                                                     <button type="submit"
-                                                        class="btn btn-sm btn-danger"
+                                                        class="btn btn-sm deactivate"
                                                         onclick="return confirm('Deactivate this account?')">
                                                         Deactivate
                                                     </button>
@@ -854,7 +854,17 @@
                                                     </button>
                                                     @endif
                                                 </form>
-
+                                                <form action="{{route('user.delete', $user->id)}}"
+                                                    method="POST"
+                                                    style="display:inline;">
+                                                    @csrf
+                                                    @method('delete')
+                                                    <button type="submit"
+                                                        class="btn btn-sm btn-danger"
+                                                        onclick="return confirm('Permanently delete this account? This action cannot be undone.')">
+                                                        Delete
+                                                    </button>
+                                                </form>
 
                                             @else
                                                 <span class="text-muted">

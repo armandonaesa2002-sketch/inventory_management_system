@@ -602,4 +602,9 @@ class SettingsController extends Controller
 
         return back()->with('user-success', $message)->withFragment('user_alert');
     }
+    public function delete_user($id){
+        $user = User::findOrFail($id);
+        $user->delete();
+        return back()->with('user-success', 'User successfully deleted')->withFragment('user_alert');
+    }
 }
