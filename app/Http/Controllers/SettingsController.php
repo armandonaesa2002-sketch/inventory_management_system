@@ -567,6 +567,24 @@ class SettingsController extends Controller
                 ->with('edit_user_id', $user->id)->withFragment('user_alert');
         }
 
+        $allowedPermissions = $this->defaultPermissions(
+            $validated['role']
+        );
+
+        $invalidPermissions = array_diff(
+            $permissionNames,
+            $allowedPermissions
+        );
+
+        if (!empty($invalidPermissions)) {
+            return back()
+                ->withErrors([
+                    'permissions' => 'Selected permissions exceed the allowed scope of this role.'
+                ], 'user')
+                ->withInput()
+                ->with('edit_user_id', $user->id)->withFragment('user_alert');
+        }
+
         DB::transaction(function () use ($validated, $user, $permissionIds) {
 
             $user->update([
