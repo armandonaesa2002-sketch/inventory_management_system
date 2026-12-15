@@ -805,7 +805,9 @@
                                         <td>{{ $user->email }}</td>
                                         <td>{{ ucfirst($user->role) }}</td>
                                         <td>
-                                            {{ $user->status ? 'Active' : 'Inactive' }}
+                                            <span class="status-badge {{$user->status ? 'status-inuse' : 'status-inactive'}}">
+                                                {{ $user->status ? 'Active' : 'Inactive' }}
+                                            </span>
                                         </td>
                                         <td>
                                             @if($user->is_protected)
@@ -831,9 +833,29 @@
                                                     Edit
                                                 </button>
 
-                                                <button class="btn btn-sm btn-danger">
-                                                    Delete
-                                                </button>
+                                                
+                                                <form action="{{route('user.toggle', $user->id)}}"
+                                                    method="POST"
+                                                    style="display:inline;">
+                                                    @csrf
+                                                    @method('PATCH')
+
+                                                    @if ($user->status)
+                                                    <button type="submit"
+                                                        class="btn btn-sm btn-danger"
+                                                        onclick="return confirm('Deactivate this account?')">
+                                                        Deactivate
+                                                    </button>
+                                                    @else
+                                                    <button type="submit"
+                                                        class="btn btn-sm btn-primary"
+                                                        onclick="return confirm('Reactivate this account?')">
+                                                        Reactivate
+                                                    </button>
+                                                    @endif
+                                                </form>
+
+
                                             @else
                                                 <span class="text-muted">
                                                     Protected

@@ -116,8 +116,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/assets/import/download-failed', [AssetImportController::class, 'downloadFailed'])->name('assets.import.download-failed');
 
     Route::post('/assets/import/{id}/revert', [AssetImportController::class, 'revert'])->name('assets.import.revert');
+    
+    //USER MANAGEMENT 
     Route::post('/create_account', [SettingsController::class, 'create_account'])->name('create_account');
     Route::put('/update_account/{id}', [SettingsController::class, 'update_account'])->name('update_account');
+    Route::patch('/user/{id}/toggle', [SettingsController::class, 'toggle_user'])->name('user.toggle');
+
 
 
 

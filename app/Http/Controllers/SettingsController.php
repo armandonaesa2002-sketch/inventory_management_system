@@ -587,4 +587,19 @@ class SettingsController extends Controller
 
         return back()->with('user-success', 'User account updated successfully.')->withFragment('user_alert');
     }
+    //DEACTIVE AND ACTIVATE USER ACCOUNT
+    public function toggle_user($id)
+    {
+        $user = User::findOrFail($id);
+
+        $user->update([
+            'status' => !$user->status,
+        ]);
+
+        $message = $user->status
+            ? 'Account activated successfully.'
+            : 'Account deactivated successfully.';
+
+        return back()->with('user-success', $message)->withFragment('user_alert');
+    }
 }
