@@ -499,10 +499,14 @@
 
 
                 <!-- PREPARED BY -->
+                 @if($data['canViewPreparedBy'])
                 <section class="card" id="preparedby">
                     <div class="section-header">
                         <h2>Prepared By Configuration</h2>
-
+                        @if(
+                            ($data['user']->is_protected && $data['user']->role === 'admin')
+                            || $data['user']->permissions()->where('name', 'manage_prepared_by')->exists()
+                        )
                         <div class="section-header-actions">
                             <button type="button"
                                 class="btn btn-primary"
@@ -510,6 +514,7 @@
                                 + Add Name
                             </button>
                         </div>
+                        @endif
                     </div>
 
 
@@ -539,7 +544,10 @@
                                         </span>
                                     </td>
                                     <td colspan="2">
-
+                                        @if(
+                                            ($data['user']->is_protected && $data['user']->role === 'admin')
+                                            || $data['user']->permissions()->where('name', 'manage_prepared_by')->exists()
+                                        )
                                         <button type="button"
                                             class="btn btn-sm btn-outline"
                                             onclick="openEditPreparedbyModal(this)"
@@ -548,9 +556,13 @@
                                             data-prepname="{{ $preparedby->name }}">
                                             Edit
                                         </button>
+                                        @endif
 
 
-
+                                        @if(
+                                            ($data['user']->is_protected && $data['user']->role === 'admin')
+                                            || $data['user']->permissions()->where('name', 'deactivate_prepared_by')->exists()
+                                        )
                                         <form action="{{route('preparedby.toggle', $preparedby->id)}}"
                                             method="POST"
                                             style="display:inline;">
@@ -571,6 +583,7 @@
                                             </button>
                                             @endif
                                         </form>
+                                        @endif
 
                                     </td>
 
@@ -678,6 +691,7 @@
 
 
                 </section>
+                @endif
 
 
                 <!-- IMPORT HISTORY -->

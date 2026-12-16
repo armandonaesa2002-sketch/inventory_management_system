@@ -95,12 +95,12 @@ Route::middleware('auth')->group(function () {
     Route::POST('/department', [SettingsController::class, 'add_department'])->name('department');
     Route::put('/department/{department}', [SettingsController::class, 'update_department'])->name('department.update');
 
-    Route::POST('/preparedby', [SettingsController::class, 'add_preparedby'])->name('preparedby');
-    Route::put('/preparedby/{preparedby}', [SettingsController::class, 'update_preparedby'])->name('preparedby.update');
+    Route::POST('/preparedby', [SettingsController::class, 'add_preparedby'])->middleware('permission:manage_prepared_by')->name('preparedby');
+    Route::put('/preparedby/{preparedby}', [SettingsController::class, 'update_preparedby'])->middleware('permission:manage_prepared_by')->name('preparedby.update');
 
     Route::patch('/device_type/{device_type}/toggle', [SettingsController::class, 'toggle_device_type'])->name('device_types.toggle');
     Route::patch('/department/{deparment}/toggle', [SettingsController::class, 'toggle_department'])->name('department.toggle');
-    Route::patch('/preparedby/{preparedby}/toggle', [SettingsController::class, 'toggle_preparedby'])->name('preparedby.toggle');
+    Route::patch('/preparedby/{preparedby}/toggle', [SettingsController::class, 'toggle_preparedby'])->middleware('permission:deactivate_prepared_by')->name('preparedby.toggle');
 
 
     Route::POST('/update_info/{user_id}', [SettingsController::class, 'update_info'])->middleware('permission:edit_own_profile')->name('update_info');
