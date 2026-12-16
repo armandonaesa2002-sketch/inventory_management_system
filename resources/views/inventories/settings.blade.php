@@ -1332,6 +1332,13 @@
                         {{session('success-password')}}
                     </div>
                     @endif
+                    @if($errors->getBag('update-error')->any())
+                        <div class="alert alert-danger">
+                            @foreach($errors->getBag('update-error')->all() as $error)
+                                <p>{{ $error }}</p>
+                            @endforeach
+                        </div>
+                    @endif
 
                     <form action="{{route('update_info', $data['user']->id)}}#account" method="POST">
                         @csrf
@@ -1348,14 +1355,19 @@
                         </div>
                         <div class="section-header-actions">
                         </div>
-
                         <div class="settings-actions">
+                            @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
+                                || auth()->user()->permissions()->where('name', 'change_own_password')->exists())
                             <button type="button"
                                 class="btn btn-primary"
                                 onclick="openChangePasswordModal()">
                                 Change Password
                             </button>
+                            @endif
+                            @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
+                                || auth()->user()->permissions()->where('name', 'edit_own_profile')->exists())
                             <button class="btn btn-primary" type="submit">Save Changes</button>
+                            @endif
                         </div>
                     </form>
                 </section>

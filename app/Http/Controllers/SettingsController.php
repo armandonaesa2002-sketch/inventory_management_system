@@ -323,10 +323,20 @@ class SettingsController extends Controller
     public function update_info(User $user_id, Request $request)
     {
         // dd($request->all());
+        if (Auth::id() !== $user_id->id) {
+            abort(403, 'You can only update your own profile.');
+        }
         $validator = Validator::make($request->all(), [
-            'name' => ['required', 'string', 'max:50'],
+            'name' => ['required', 'string', 'max:50', Rule::unique('users', 'name')->ignore($user_id->id),],
             'email' => ['required', 'string', 'email', Rule::unique('users', 'email')->ignore($user_id->id),],
         ]);
+        if ($validator->fails()) {
+            return back()
+                ->withErrors($validator, 'update-error')
+                ->withInput()
+                ->withFragment('account');
+        }
+        
 
         $validated = $validator->validated();
 
@@ -352,6 +362,11 @@ class SettingsController extends Controller
     public function change_password(Request $request)
     {
         // dd($request->all());
+        $user = Auth::user();
+
+        if (!$user) {
+            abort(403);
+        }
         $request->validateWithBag('password', [
             'current_password' => ['required', 'current_password'],
             'new_password' => ['required', 'string', 'min:8'],

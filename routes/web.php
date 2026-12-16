@@ -103,8 +103,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/preparedby/{preparedby}/toggle', [SettingsController::class, 'toggle_preparedby'])->name('preparedby.toggle');
 
 
-    Route::POST('/update_info/{user_id}', [SettingsController::class, 'update_info'])->name('update_info');
-    Route::POST('/change_password', [SettingsController::class, 'change_password'])->name('change_password');
+    Route::POST('/update_info/{user_id}', [SettingsController::class, 'update_info'])->middleware('permission:edit_own_profile')->name('update_info');
+    Route::POST('/change_password', [SettingsController::class, 'change_password'])->middleware('permission:change_own_password')->name('change_password');
 
     Route::post('/assets/import/preview', [AssetImportController::class, 'preview'])->name('assets.import.preview');
     Route::get('/assets/import', function () {
