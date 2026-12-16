@@ -20,18 +20,23 @@ class SettingsController extends Controller
 {
     public function settings()
     {
+        $user = Auth::user();
+        $isMainAdmin = $user->is_protected && $user->role === 'admin';
         $device_types = DeviceType::all();
         $departments = Department::all();
         $preparedby_options = PreparedBy::all();
 
-        $asset_import_batch = AssetImportBatch::query()
-            ->paginate(10, ['*'], 'page_number')
-            ->withQueryString()
-            ->fragment('import_alert');
+        $canViewImportBatches = $isMainAdmin ||
+            $user->permissions()
+                ->where('name', 'view_import_batches')
+                ->exists();
 
-        $user = Auth::user();
-
-        $isMainAdmin = $user->is_protected && $user->role === 'admin';
+        $asset_import_batch = $canViewImportBatches
+            ? AssetImportBatch::query()
+                ->paginate(10, ['*'], 'page_number')
+                ->withQueryString()
+                ->fragment('import_alert')
+            : null;
 
         $canViewUsers = $isMainAdmin ||
             $user->permissions()
@@ -49,7 +54,8 @@ class SettingsController extends Controller
             'user',
             'users',
             'asset_import_batch',
-            'canViewUsers'
+            'canViewUsers',
+            'canViewImportBatches'
         );
 
         return view('inventories.settings', compact('data'));

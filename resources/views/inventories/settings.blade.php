@@ -681,6 +681,7 @@
 
 
                 <!-- IMPORT HISTORY -->
+                 @if($data['canViewImportBatches'])
                 <section class="card" id="import_alert">
                     <div class="section-header">
                         <h2>Import Batch History</h2>
@@ -725,6 +726,10 @@
 
                                     @if(!$asset_import_batch->reverted_at)
                                     <td>
+                                        @if(
+                                                ($data['user']->is_protected && $data['user']->role === 'admin')
+                                                || $data['user']->permissions()->where('name', 'revert_import_batches')->exists()
+                                            )
 
                                         <form action="{{ route('assets.import.revert', $asset_import_batch->id) }}"
                                             method="POST"
@@ -737,6 +742,7 @@
                                                 Revert
                                             </button>
                                         </form>
+                                        @endif
                                     </td>
                                     @else
                                     <td class="text-muted">
@@ -759,6 +765,7 @@
                     </div>
 
                 </section>
+                @endif
                 <!-- User management -->
                  @if($data['canViewUsers'])
                 <section class="card" id="user_alert">
