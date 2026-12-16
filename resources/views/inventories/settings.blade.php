@@ -316,11 +316,13 @@
                     </div>
 
                 </section>
-
+                <!-- DEPARTMENT -->
+                 @if($data['canViewDepartments'])
                 <section class="card" id="department">
                     <div class="section-header">
                         <h2>Department Configuration</h2>
-
+                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
+                            || auth()->user()->permissions()->where('name', 'manage_departments')->exists())
                         <div class="section-header-actions">
                             <button type="button"
                                 class="btn btn-primary"
@@ -328,6 +330,7 @@
                                 + Add Department
                             </button>
                         </div>
+                        @endif
                     </div>
 
 
@@ -357,7 +360,9 @@
                                         </span>
                                     </td>
                                     <td colspan="2">
-
+                                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
+                                        || auth()->user()->permissions()->where('name', 'manage_departments')->exists())
+                                        
                                         <button type="button"
                                             class="btn btn-sm btn-outline"
                                             onclick="openEditDepartmentModal(this)"
@@ -366,9 +371,11 @@
                                             data-deptname="{{ $department->name }}">
                                             Edit
                                         </button>
+                                        @endif
 
 
-
+                                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
+                                        || auth()->user()->permissions()->where('name', 'deactivate_departments')->exists())
                                         <form action="{{route('department.toggle', $department->id)}}"
                                             method="POST"
                                             style="display:inline;">
@@ -389,6 +396,7 @@
                                             </button>
                                             @endif
                                         </form>
+                                        @endif
 
                                     </td>
 
@@ -496,6 +504,7 @@
 
 
                 </section>
+                @endif
 
 
                 <!-- PREPARED BY -->
@@ -785,6 +794,8 @@
                 <section class="card" id="user_alert">
                     <div class="section-header">
                         <h2>User Management</h2>
+                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
+                            || auth()->user()->permissions()->where('name', 'create_users')->exists())
                         <div class="section-header-actions">
                             <button type="button"
                                 class="btn btn-primary"
@@ -792,6 +803,7 @@
                                 + Add User
                             </button>
                         </div>
+                        @endif
                     </div>
 
 
@@ -844,6 +856,8 @@
                                         </td>
                                         <td>
                                             @if(!$user->is_protected)
+                                                @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
+                                                    || auth()->user()->permissions()->where('name', 'edit_users')->exists())
                                                 <button type="button"
                                                     class="btn btn-sm btn-outline"
                                                     onclick="openEditUserModal(this)"
@@ -854,8 +868,10 @@
                                                     data-permissions='@json($user->permissions->pluck("name"))'>
                                                     Edit
                                                 </button>
+                                                @endif
 
-                                                
+                                                @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
+                                                    || auth()->user()->permissions()->where('name', 'change_user_status')->exists())
                                                 <form action="{{route('user.toggle', $user->id)}}"
                                                     method="POST"
                                                     style="display:inline;">
@@ -876,6 +892,9 @@
                                                     </button>
                                                     @endif
                                                 </form>
+                                                @endif
+                                                @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
+                                                    || auth()->user()->permissions()->where('name', 'delete_users')->exists())
                                                 <form action="{{route('user.delete', $user->id)}}"
                                                     method="POST"
                                                     style="display:inline;">
@@ -887,6 +906,7 @@
                                                         Delete
                                                     </button>
                                                 </form>
+                                                @endif
 
                                             @else
                                                 <span class="text-muted">
