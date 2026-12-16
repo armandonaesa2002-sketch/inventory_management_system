@@ -22,7 +22,13 @@ class SettingsController extends Controller
     {
         $user = Auth::user();
         $isMainAdmin = $user->is_protected && $user->role === 'admin';
-        $device_types = DeviceType::all();
+
+        $canViewDeviceTypes = $isMainAdmin || 
+            $user->permissions()
+            ->where('name','view_device_types')
+            ->exists();
+
+        $device_types = $canViewDeviceTypes ? DeviceType::all() : null;
 
         $canViewDepartments = $isMainAdmin || 
             $user->permissions()
@@ -69,7 +75,8 @@ class SettingsController extends Controller
             'canViewUsers',
             'canViewImportBatches',
             'canViewPreparedBy',
-            'canViewDepartments'
+            'canViewDepartments',
+            'canViewDeviceTypes'
         );
 
         return view('inventories.settings', compact('data'));

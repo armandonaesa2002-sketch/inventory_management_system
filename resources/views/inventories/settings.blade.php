@@ -74,11 +74,12 @@
                         <p class="text-muted">Manage preferences of inventory management</p>
                     </div>
                 </header>
-
+                @if($data['canViewDeviceTypes'])
                 <section class="card" id="assets">
                     <div class="section-header">
                         <h2>Device Type Configuration</h2>
-
+                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
+                            || auth()->user()->permissions()->where('name', 'manage_device_types')->exists())
                         <div class="section-header-actions">
                             <button type="button"
                                 class="btn btn-primary"
@@ -86,6 +87,7 @@
                                 + Add Device Type
                             </button>
                         </div>
+                        @endif
                     </div>
 
 
@@ -145,7 +147,8 @@
                                     </td>
 
                                     <td colspan="2">
-
+                                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
+                                        || auth()->user()->permissions()->where('name', 'manage_device_types')->exists())
                                         <button type="button"
                                             class="btn btn-sm btn-outline"
                                             onclick="openEditDatatypeModal(this)"
@@ -159,9 +162,11 @@
                                             data-license="{{ $device_type->has_license_notes ? '1' : '0' }}">
                                             Edit
                                         </button>
+                                        @endif
 
 
-
+                                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
+                                        || auth()->user()->permissions()->where('name', 'deactivate_device_types')->exists())
                                         <form action="{{ route('device_types.toggle', $device_type->id) }}"
                                             method="POST"
                                             style="display:inline;">
@@ -182,6 +187,7 @@
                                             </button>
                                             @endif
                                         </form>
+                                        @endif
 
                                     </td>
                                 </tr>
@@ -316,6 +322,7 @@
                     </div>
 
                 </section>
+                @endif
                 <!-- DEPARTMENT -->
                  @if($data['canViewDepartments'])
                 <section class="card" id="department">

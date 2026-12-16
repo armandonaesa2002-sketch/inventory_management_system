@@ -90,15 +90,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/inventory/transact_form', [InkStockController::class, 'transact_form'])->name('inventory.transact_form');
     //Settings
     Route::get('/inventory/settings', [SettingsController::class, 'settings'])->name('inventory.settings');
-    Route::POST('/device_type', [SettingsController::class, 'add_device_type'])->name('device_type');
-    Route::put('/device_type/{device_type}', [SettingsController::class, 'update'])->name('device_types.update');
+    Route::POST('/device_type', [SettingsController::class, 'add_device_type'])->middleware('permission:manage_device_types')->name('device_type');
+    Route::put('/device_type/{device_type}', [SettingsController::class, 'update'])->middleware('permission:manage_device_types')->name('device_types.update');
     Route::POST('/department', [SettingsController::class, 'add_department'])->middleware('permission:manage_departments')->name('department');
     Route::put('/department/{department}', [SettingsController::class, 'update_department'])->middleware('permission:manage_departments')->name('department.update');
 
     Route::POST('/preparedby', [SettingsController::class, 'add_preparedby'])->middleware('permission:manage_prepared_by')->name('preparedby');
     Route::put('/preparedby/{preparedby}', [SettingsController::class, 'update_preparedby'])->middleware('permission:manage_prepared_by')->name('preparedby.update');
 
-    Route::patch('/device_type/{device_type}/toggle', [SettingsController::class, 'toggle_device_type'])->name('device_types.toggle');
+    Route::patch('/device_type/{device_type}/toggle', [SettingsController::class, 'toggle_device_type'])->middleware('permission:deactivate_device_types')->name('device_types.toggle');
     Route::patch('/department/{deparment}/toggle', [SettingsController::class, 'toggle_department'])->middleware('permission:deactivate_departments')->name('department.toggle');
     Route::patch('/preparedby/{preparedby}/toggle', [SettingsController::class, 'toggle_preparedby'])->middleware('permission:deactivate_prepared_by')->name('preparedby.toggle');
 
