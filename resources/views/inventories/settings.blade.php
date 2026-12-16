@@ -78,8 +78,8 @@
                 <section class="card" id="assets">
                     <div class="section-header">
                         <h2>Device Type Configuration</h2>
-                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
-                            || auth()->user()->permissions()->where('name', 'manage_device_types')->exists())
+
+                        @if($data['can']['manage_device_types'])
                         <div class="section-header-actions">
                             <button type="button"
                                 class="btn btn-primary"
@@ -147,8 +147,7 @@
                                     </td>
 
                                     <td colspan="2">
-                                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
-                                        || auth()->user()->permissions()->where('name', 'manage_device_types')->exists())
+                                         @if($data['can']['manage_device_types'])
                                         <button type="button"
                                             class="btn btn-sm btn-outline"
                                             onclick="openEditDatatypeModal(this)"
@@ -164,9 +163,7 @@
                                         </button>
                                         @endif
 
-
-                                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
-                                        || auth()->user()->permissions()->where('name', 'deactivate_device_types')->exists())
+                                        @if($data['can']['deactivate_device_types'])
                                         <form action="{{ route('device_types.toggle', $device_type->id) }}"
                                             method="POST"
                                             style="display:inline;">
@@ -328,8 +325,7 @@
                 <section class="card" id="department">
                     <div class="section-header">
                         <h2>Department Configuration</h2>
-                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
-                            || auth()->user()->permissions()->where('name', 'manage_departments')->exists())
+                         @if($data['can']['manage_departments'])
                         <div class="section-header-actions">
                             <button type="button"
                                 class="btn btn-primary"
@@ -367,8 +363,7 @@
                                         </span>
                                     </td>
                                     <td colspan="2">
-                                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
-                                        || auth()->user()->permissions()->where('name', 'manage_departments')->exists())
+                                        @if($data['can']['manage_departments'])
                                         
                                         <button type="button"
                                             class="btn btn-sm btn-outline"
@@ -380,9 +375,8 @@
                                         </button>
                                         @endif
 
-
-                                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
-                                        || auth()->user()->permissions()->where('name', 'deactivate_departments')->exists())
+                                        @if($data['can']['deactivate_departments'])
+                                        
                                         <form action="{{route('department.toggle', $department->id)}}"
                                             method="POST"
                                             style="display:inline;">
@@ -519,10 +513,8 @@
                 <section class="card" id="preparedby">
                     <div class="section-header">
                         <h2>Prepared By Configuration</h2>
-                        @if(
-                            ($data['user']->is_protected && $data['user']->role === 'admin')
-                            || $data['user']->permissions()->where('name', 'manage_prepared_by')->exists()
-                        )
+                        @if($data['can']['manage_prepared_by'])
+                        
                         <div class="section-header-actions">
                             <button type="button"
                                 class="btn btn-primary"
@@ -560,10 +552,8 @@
                                         </span>
                                     </td>
                                     <td colspan="2">
-                                        @if(
-                                            ($data['user']->is_protected && $data['user']->role === 'admin')
-                                            || $data['user']->permissions()->where('name', 'manage_prepared_by')->exists()
-                                        )
+                                        @if($data['can']['manage_prepared_by'])
+                                        
                                         <button type="button"
                                             class="btn btn-sm btn-outline"
                                             onclick="openEditPreparedbyModal(this)"
@@ -574,11 +564,8 @@
                                         </button>
                                         @endif
 
-
-                                        @if(
-                                            ($data['user']->is_protected && $data['user']->role === 'admin')
-                                            || $data['user']->permissions()->where('name', 'deactivate_prepared_by')->exists()
-                                        )
+                                        @if($data['can']['deactivate_prepared_by'])
+                                        
                                         <form action="{{route('preparedby.toggle', $preparedby->id)}}"
                                             method="POST"
                                             style="display:inline;">
@@ -756,10 +743,8 @@
 
                                     @if(!$asset_import_batch->reverted_at)
                                     <td>
-                                        @if(
-                                                ($data['user']->is_protected && $data['user']->role === 'admin')
-                                                || $data['user']->permissions()->where('name', 'revert_import_batches')->exists()
-                                            )
+                                        @if($data['can']['revert_import_batches'])
+                                        
 
                                         <form action="{{ route('assets.import.revert', $asset_import_batch->id) }}"
                                             method="POST"
@@ -801,8 +786,8 @@
                 <section class="card" id="user_alert">
                     <div class="section-header">
                         <h2>User Management</h2>
-                        @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
-                            || auth()->user()->permissions()->where('name', 'create_users')->exists())
+                        @if($data['can']['create_users'])
+                        
                         <div class="section-header-actions">
                             <button type="button"
                                 class="btn btn-primary"
@@ -863,8 +848,8 @@
                                         </td>
                                         <td>
                                             @if(!$user->is_protected)
-                                                @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
-                                                    || auth()->user()->permissions()->where('name', 'edit_users')->exists())
+                                                @if($data['can']['edit_users'])
+                                                
                                                 <button type="button"
                                                     class="btn btn-sm btn-outline"
                                                     onclick="openEditUserModal(this)"
@@ -877,8 +862,8 @@
                                                 </button>
                                                 @endif
 
-                                                @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
-                                                    || auth()->user()->permissions()->where('name', 'change_user_status')->exists())
+                                                @if($data['can']['change_user_status'])
+                                                
                                                 <form action="{{route('user.toggle', $user->id)}}"
                                                     method="POST"
                                                     style="display:inline;">
@@ -900,8 +885,9 @@
                                                     @endif
                                                 </form>
                                                 @endif
-                                                @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
-                                                    || auth()->user()->permissions()->where('name', 'delete_users')->exists())
+
+                                                @if($data['can']['delete_users'])
+                                                
                                                 <form action="{{route('user.delete', $user->id)}}"
                                                     method="POST"
                                                     style="display:inline;">
@@ -1404,16 +1390,16 @@
                         <div class="section-header-actions">
                         </div>
                         <div class="settings-actions">
-                            @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
-                                || auth()->user()->permissions()->where('name', 'change_own_password')->exists())
+                            @if($data['can']['change_own_password'])
+                            
                             <button type="button"
                                 class="btn btn-primary"
                                 onclick="openChangePasswordModal()">
                                 Change Password
                             </button>
                             @endif
-                            @if(auth()->user()->is_protected && auth()->user()->role === 'admin'
-                                || auth()->user()->permissions()->where('name', 'edit_own_profile')->exists())
+                            @if($data['can']['edit_own_profile'])
+                            
                             <button class="btn btn-primary" type="submit">Save Changes</button>
                             @endif
                         </div>

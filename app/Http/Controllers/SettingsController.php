@@ -18,48 +18,70 @@ use App\Models\Permission;
 
 class SettingsController extends Controller
 {
+    
     public function settings()
     {
         $user = Auth::user();
+
         $isMainAdmin = $user->is_protected && $user->role === 'admin';
 
-        $canViewDeviceTypes = $isMainAdmin || 
-            $user->permissions()
-            ->where('name','view_device_types')
-            ->exists();
+        // Load all permissions only once.
+        $permissions = $isMainAdmin
+            ? collect()
+            : $user->permissions()->pluck('name')->flip();
 
-        $device_types = $canViewDeviceTypes ? DeviceType::all() : null;
+        // All permission checks below are now in-memory.
+        $permissionNames = [
+            'view_device_types',
+            'view_departments',
+            'view_prepared_by',
+            'view_import_batches',
+            'view_users',
+            'manage_device_types',
+            'deactivate_device_types',
+            'manage_departments',
+            'deactivate_departments',
+            'manage_prepared_by',
+            'deactivate_prepared_by',
+            'create_users',
+            'edit_users',
+            'change_user_status',
+            'delete_users',
+            'change_own_password',
+            'edit_own_profile',
+            'revert_import_batches'
+        ];
 
-        $canViewDepartments = $isMainAdmin || 
-            $user->permissions()
-            ->where('name','view_departments')
-            ->exists();
+        $can = collect($permissionNames)->mapWithKeys(
+            fn ($permission) => [
+                $permission => $isMainAdmin || $permissions->has($permission)
+            ]
+        );
 
-        $departments = $canViewDepartments ? Department::all() : null;
-        
-        $canViewPreparedBy = $isMainAdmin || 
-            $user->permissions()
-            ->where('name','view_prepared_by')
-            ->exists();
+        $canViewDeviceTypes = $can['view_device_types'];
+        $canViewDepartments = $can['view_departments'];
+        $canViewPreparedBy = $can['view_prepared_by'];
+        $canViewImportBatches = $can['view_import_batches'];
+        $canViewUsers = $can['view_users'];
 
-        $preparedby_options = $canViewPreparedBy ? PreparedBy::all() : null;
+        $device_types = $canViewDeviceTypes
+            ? DeviceType::all()
+            : null;
 
-        $canViewImportBatches = $isMainAdmin ||
-            $user->permissions()
-                ->where('name', 'view_import_batches')
-                ->exists();
+        $departments = $canViewDepartments
+            ? Department::all()
+            : null;
+
+        $preparedby_options = $canViewPreparedBy
+            ? PreparedBy::all()
+            : null;
 
         $asset_import_batch = $canViewImportBatches
-            ? AssetImportBatch::query()
+            ? AssetImportBatch::with('users')
                 ->paginate(10, ['*'], 'page_number')
                 ->withQueryString()
                 ->fragment('import_alert')
             : null;
-
-        $canViewUsers = $isMainAdmin ||
-            $user->permissions()
-                ->where('name', 'view_users')
-                ->exists();
 
         $users = $canViewUsers
             ? User::with('permissions')->orderBy('id', 'asc')->get()
@@ -76,11 +98,13 @@ class SettingsController extends Controller
             'canViewImportBatches',
             'canViewPreparedBy',
             'canViewDepartments',
-            'canViewDeviceTypes'
+            'canViewDeviceTypes',
+            'can'
         );
 
         return view('inventories.settings', compact('data'));
     }
+
     public function add_device_type(Request $request)
     {
         // dd($request->all());
