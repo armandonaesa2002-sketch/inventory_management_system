@@ -73,7 +73,7 @@
                 <header class="top-bar">
                     <h1>INVENTORY MANAGEMENT SYSTEM</h1>
                 </header>
-                @if($data['canViewInkStocks'])
+                @if($data['canViewInkStocks'] || $data['canViewInkTransactions'])
                 <div class="stats-grid">
                     <div class="stat-card stat-total">
                         <span class="stat-label">Total Ink</span>

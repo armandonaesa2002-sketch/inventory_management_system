@@ -41,10 +41,7 @@ class InkStockController extends Controller
         );
 
         $canViewInkStocks = $can['view_ink_stock'];
-        $canManageInkStocks = $can['manage_ink_stock'];
-        $canExportInks = $can['export_ink'];
         $canViewInkTransactions = $can['view_ink_transactions'];
-        $canManageInkTransactions = $can['manage_ink_transactions'];
 
         $ink_stock_query = $canViewInkStocks
             ? InkStock::query()
@@ -114,10 +111,7 @@ class InkStockController extends Controller
                                     'total_outofstock', 
                                     'ink_transaction',
                                     'canViewInkStocks',
-                                    'canManageInkStocks',
-                                    'canExportInks',
                                     'canViewInkTransactions',
-                                    'canManageInkTransactions',
                                     'can'
                                     ));
 
