@@ -76,18 +76,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/inventory/export', [InventoryController::class, 'export'])->name('inventory.export');
     //Ink Stock
     Route::get('/inventory/ink_stock', [InkStockController::class, 'ink_stock'])->name('inventory.ink_stock');
-    Route::get('/inventory/add_ink_page', [InkStockController::class, 'add_ink_page'])->name('inventory.add_ink_page');
-    Route::post('/inventory/create_ink', [InkStockController::class, 'create_ink'])->name('inventory.create_ink');
-    Route::get('/inventory/add_multipleink', [InkStockController::class, 'add_multipleink'])->name('inventory.add_multipleink');
-    Route::post('/inventory/create_multipleink', [InkStockController::class, 'create_multipleink'])->name('inventory.create_multipleink');
-    Route::get('/inventory/{ink}/edit_ink', [InkStockController::class, 'edit_ink'])->name('inventory.edit_ink');
-    Route::post('/inventory/{ink}/update_ink', [InkStockController::class, 'update_ink'])->name('inventory.update_ink');
-    Route::get('/inventory/{ink}/delete_ink', [InkStockController::class, 'delete_ink'])->name('inventory.delete_ink');
-    Route::post('/inventory/{ink}/remove_ink', [InkStockController::class, 'remove_ink'])->name('inventory.remove_ink');
-    Route::get('/inventory/ink_export', [InkStockController::class, 'ink_export'])->name('inventory.ink_export');
+    Route::get('/inventory/add_ink_page', [InkStockController::class, 'add_ink_page'])->middleware('permission:manage_ink_stock')->name('inventory.add_ink_page');
+    Route::post('/inventory/create_ink', [InkStockController::class, 'create_ink'])->middleware('permission:manage_ink_stock')->name('inventory.create_ink');
+    Route::get('/inventory/add_multipleink', [InkStockController::class, 'add_multipleink'])->middleware('permission:manage_ink_stock')->name('inventory.add_multipleink');
+    Route::post('/inventory/create_multipleink', [InkStockController::class, 'create_multipleink'])->middleware('permission:manage_ink_stock')->name('inventory.create_multipleink');
+    Route::get('/inventory/{ink}/edit_ink', [InkStockController::class, 'edit_ink'])->middleware('permission:manage_ink_stock')->name('inventory.edit_ink');
+    Route::post('/inventory/{ink}/update_ink', [InkStockController::class, 'update_ink'])->middleware('permission:manage_ink_stock')->name('inventory.update_ink');
+    Route::get('/inventory/{ink}/delete_ink', [InkStockController::class, 'delete_ink'])->middleware('permission:manage_ink_stock')->name('inventory.delete_ink');
+    Route::post('/inventory/{ink}/remove_ink', [InkStockController::class, 'remove_ink'])->middleware('permission:manage_ink_stock')->name('inventory.remove_ink');
+    Route::get('/inventory/ink_export', [InkStockController::class, 'ink_export'])->middleware('permission:export_ink')->name('inventory.ink_export');
     //Ink Transaction
-    Route::get('/inventory/transaction_form', [InkStockController::class, 'transaction_form'])->name('inventory.transaction_form');
-    Route::post('/inventory/transact_form', [InkStockController::class, 'transact_form'])->name('inventory.transact_form');
+    Route::get('/inventory/transaction_form', [InkStockController::class, 'transaction_form'])->middleware('permission:manage_ink_transactions')->name('inventory.transaction_form');
+    Route::post('/inventory/transact_form', [InkStockController::class, 'transact_form'])->middleware('permission:manage_ink_transactions')->name('inventory.transact_form');
     //Settings
     Route::get('/inventory/settings', [SettingsController::class, 'settings'])->name('inventory.settings');
     Route::POST('/device_type', [SettingsController::class, 'add_device_type'])->middleware('permission:manage_device_types')->name('device_type');

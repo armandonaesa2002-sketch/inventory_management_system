@@ -9,13 +9,46 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use App\Exports\InkStockExport;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Auth;
 
 
 class InkStockController extends Controller
 {
     public function ink_stock(Request $request)
     {
-        $ink_stock_query = InkStock::query();
+        $user = Auth::user();
+
+        $isMainAdmin = $user->is_protected && $user->role === 'admin';
+
+        // Load all permissions only once.
+        $permissions = $isMainAdmin
+            ? collect()
+            : $user->permissions()->pluck('name')->flip();
+
+        // All permission checks below are now in-memory.
+        $permissionNames = [
+            'view_ink_stock',
+            'manage_ink_stock',
+            'export_ink',
+            'view_ink_transactions',
+            'manage_ink_transactions'
+        ];
+
+        $can = collect($permissionNames)->mapWithKeys(
+            fn ($permission) => [
+                $permission => $isMainAdmin || $permissions->has($permission)
+            ]
+        );
+
+        $canViewInkStocks = $can['view_ink_stock'];
+        $canManageInkStocks = $can['manage_ink_stock'];
+        $canExportInks = $can['export_ink'];
+        $canViewInkTransactions = $can['view_ink_transactions'];
+        $canManageInkTransactions = $can['manage_ink_transactions'];
+
+        $ink_stock_query = $canViewInkStocks
+            ? InkStock::query()
+            : null;
 
         if ($request->filled('inkstock_search')) {
             $search = $request->inkstock_search;
@@ -35,10 +68,10 @@ class InkStockController extends Controller
                 $ink_stock_query->where('status', $request->ink_status);
             }
         }
-        $ink_stock = $ink_stock_query->paginate(10, ['*'], 'ink_stock_page')->withQueryString();
+        $ink_stock = $canViewInkStocks ? $ink_stock_query->paginate(10, ['*'], 'ink_stock_page')->withQueryString() : null;
 
         // $ink_transaction = InkTransaction::with('inkstock')->get();
-        $ink_transaction_query = InkTransaction::with('inkstock');
+        $ink_transaction_query = $canViewInkTransactions ? InkTransaction::with('inkstock') : null;
 
 
         if ($request->filled('inktransaction_search')) {
@@ -57,9 +90,11 @@ class InkStockController extends Controller
         }
 
         // Latest date first
-        $ink_transaction_query->orderBy('created_at', 'desc');
+        if($ink_transaction_query){
+            $ink_transaction_query->orderBy('created_at', 'desc');
+        }
 
-        $ink_transaction = $ink_transaction_query->paginate(10, ['*'], 'transaction_page')->withQueryString();
+        $ink_transaction = $canViewInkTransactions ? $ink_transaction_query->paginate(10, ['*'], 'transaction_page')->withQueryString() : null;
 
         $ink_counts = InkStock::query()
             ->selectRaw('status, COUNT(*) as total')
@@ -72,7 +107,19 @@ class InkStockController extends Controller
         $total_lowstock = (int) ($ink_counts['Low Stock'] ?? 0);
         $total_outofstock = (int) ($ink_counts['Out of Stock'] ?? 0);
 
-        $data = array_merge(compact('ink_stock', 'total_ink', 'total_instock', 'total_lowstock', 'total_outofstock', 'ink_transaction'));
+        $data = array_merge(compact('ink_stock', 
+                                    'total_ink', 
+                                    'total_instock', 
+                                    'total_lowstock', 
+                                    'total_outofstock', 
+                                    'ink_transaction',
+                                    'canViewInkStocks',
+                                    'canManageInkStocks',
+                                    'canExportInks',
+                                    'canViewInkTransactions',
+                                    'canManageInkTransactions',
+                                    'can'
+                                    ));
 
         return view('inventories.ink_stock', compact('data'));
     }

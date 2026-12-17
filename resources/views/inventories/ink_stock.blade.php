@@ -43,7 +43,6 @@
                     <span class="sidebar-icon">⌂</span>
                     <span class="sidebar-text">Dashboard</span>
                 </a>
-
                 <a href="{{route('inventory.ink_stock')}}" class="sidebar-link active">
                     <span class="sidebar-icon">▣</span>
                     <span class="sidebar-text">Ink Stock</span>
@@ -74,6 +73,7 @@
                 <header class="top-bar">
                     <h1>INVENTORY MANAGEMENT SYSTEM</h1>
                 </header>
+                @if($data['canViewInkStocks'])
                 <div class="stats-grid">
                     <div class="stat-card stat-total">
                         <span class="stat-label">Total Ink</span>
@@ -95,9 +95,11 @@
                         <span class="stat-value">{{$data['total_outofstock'] ?? 0}}</span>
                     </div>
                 </div>
+                @endif
 
 
                 <!-- INK STOCK -->
+                 @if($data['canViewInkStocks'])
                 <section class="card" id="ink_stock">
                     <div class="section-header">
                         <h2>Ink Stock</h2>
@@ -137,12 +139,16 @@
                                 </a>
                                 @endif
                             </form>
+                            @if($data['can']['export_ink'])
                             <a href="{{ route('inventory.ink_export', [
                                 'search' => request('inkstock_search'),
                                 'status' => request('ink_status'),
                             ]) }}" class="btn btn-primary @if($data['ink_stock']->isEmpty()) display_none @endif">Export Excel</a>
+                            @endif
+                            @if($data['can']['manage_ink_stock'])
                             <a class="btn btn-primary" href="{{route('inventory.add_ink_page')}}">+ Add Ink</a>
                             <a class="btn btn-primary" href="{{route('inventory.add_multipleink')}}">+ Add Multiple Ink</a>
+                            @endif
                         </div>
                     </div>
                     @if(session('success'))
@@ -184,9 +190,11 @@
                                     </td>
                                     <td>{{$ink->created_at->format('M d, Y h:i A')}}</td>
                                     <td colspan="2">
+                                        @if($data['can']['manage_ink_stock'])
                                         <a class="btn btn-sm btn-outline" href="{{route('inventory.edit_ink', $ink->id)}}">Edit</a>
 
                                         <a class="btn btn-sm btn-danger" href="{{route('inventory.delete_ink', $ink->id)}}">Delete</a>
+                                        @endif
                                     </td>
                                 </tr>
                                 @empty
@@ -204,8 +212,10 @@
                     </div>
 
                 </section>
+                @endif
 
                 <!-- INK MOVEMENT -->
+                 @if($data['canViewInkTransactions'])
                 <section class="card" id="ink_transaction">
                     <div class="section-header">
                         <h2>Ink Transaction</h2>
@@ -241,7 +251,9 @@
                                 </a>
                                 @endif
                             </form>
+                            @if($data['can']['manage_ink_transactions'])
                             <a class="btn btn-primary" href="{{route('inventory.transaction_form')}}">+ Add Transaction</a>
+                            @endif
                         </div>
                     </div>
                     @if(session('success-transaction'))
@@ -305,6 +317,7 @@
                         {{ $data['ink_transaction']->fragment('ink_transaction')->links() }}
                     </div>
                 </section>
+                @endif
 
 
             </div>

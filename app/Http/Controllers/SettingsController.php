@@ -519,6 +519,7 @@ class SettingsController extends Controller
                 'manage_ink_stock',
                 'view_ink_transactions',
                 'manage_ink_transactions',
+                'export_ink',
 
                 // Account Settings
                 'edit_own_profile',
