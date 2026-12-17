@@ -41,14 +41,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/inventory/asset_tag/{type}', [InventoryController::class, 'generate_tag']);
     //Mismong Page na ivivisit ni user '/inventory'
     // Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
-    Route::get('/inventory/create', [InventoryController::class, 'create'])->name('inventory.create');
-    Route::post('/inventory/add_stock', [InventoryController::class, 'add_stock'])->name('inventory.add_stock');
-    Route::get('/inventory/{asset}/edit', [InventoryController::class, 'edit_stock'])->name('inventory.edit');
-    Route::put('/inventory/{asset}/update', [InventoryController::class, 'update_stock'])->name('inventory.update');
-    Route::get('/inventory/{asset}/remove', [InventoryController::class, 'remove_stock'])->name('inventory.remove');
-    Route::delete('/inventory/{asset}/delete', [InventoryController::class, 'delete_stock'])->name('inventory.delete');
+    Route::get('/inventory/create', [InventoryController::class, 'create'])->middleware('permission:create_asset')->name('inventory.create');
+    Route::post('/inventory/add_stock', [InventoryController::class, 'add_stock'])->middleware('permission:create_asset')->name('inventory.add_stock');
+    Route::get('/inventory/{asset}/edit', [InventoryController::class, 'edit_stock'])->middleware('permission:edit_asset')->name('inventory.edit');
+    Route::put('/inventory/{asset}/update', [InventoryController::class, 'update_stock'])->middleware('permission:edit_asset')->name('inventory.update');
+    Route::get('/inventory/{asset}/remove', [InventoryController::class, 'remove_stock'])->middleware('permission:delete_asset')->name('inventory.remove');
+    Route::delete('/inventory/{asset}/delete', [InventoryController::class, 'delete_stock'])->middleware('permission:delete_asset')->name('inventory.delete');
     Route::get('/inventory', [InventoryController::class, 'display_index'])->name('inventory.display_index');
-    Route::put('/inventory/{asset}/update', [InventoryController::class, 'update_asset'])->name('inventory.update_asset');
+    Route::put('/inventory/{asset}/update', [InventoryController::class, 'update_asset'])->middleware('permission:edit_asset')->name('inventory.update_asset');
 
     //Assignment Route
     Route::get('/inventory/assign', [AssignmentController::class, 'assign'])->name('inventory.assign');
@@ -73,7 +73,7 @@ Route::middleware('auth')->group(function () {
     //Liability Form
     Route::get('/inventory/{assignment}/liability_form', [AssignmentController::class, 'print_liabilityform'])->name('inventory.liability_form');
     //Export Excel
-    Route::get('/inventory/export', [InventoryController::class, 'export'])->name('inventory.export');
+    Route::get('/inventory/export', [InventoryController::class, 'export'])->middleware('permission:export_assets')->name('inventory.export');
     //Ink Stock
     Route::get('/inventory/ink_stock', [InkStockController::class, 'ink_stock'])->name('inventory.ink_stock');
     Route::get('/inventory/add_ink_page', [InkStockController::class, 'add_ink_page'])->middleware('permission:manage_ink_stock')->name('inventory.add_ink_page');
@@ -106,12 +106,12 @@ Route::middleware('auth')->group(function () {
     Route::POST('/update_info/{user_id}', [SettingsController::class, 'update_info'])->middleware('permission:edit_own_profile')->name('update_info');
     Route::POST('/change_password', [SettingsController::class, 'change_password'])->middleware('permission:change_own_password')->name('change_password');
 
-    Route::post('/assets/import/preview', [AssetImportController::class, 'preview'])->name('assets.import.preview');
+    Route::post('/assets/import/preview', [AssetImportController::class, 'preview'])->middleware('permission:import_assets')->name('assets.import.preview');
     Route::get('/assets/import', function () {
         return view('assets.import');
-    })->name('assets.import.form');
+    })->middleware('permission:import_assets')->name('assets.import.form');
 
-    Route::post('/assets/import/confirm', [AssetImportController::class, 'confirm'])->name('assets.import.confirm');
+    Route::post('/assets/import/confirm', [AssetImportController::class, 'confirm'])->middleware('permission:import_assets')->name('assets.import.confirm');
 
     Route::get('/assets/import/download-failed', [AssetImportController::class, 'downloadFailed'])->name('assets.import.download-failed');
 

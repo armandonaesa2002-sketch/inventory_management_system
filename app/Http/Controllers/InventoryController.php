@@ -15,6 +15,7 @@ use App\Models\Software;
 use App\Models\Department;
 use App\Exports\AssetsExport;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Auth;
 
 class InventoryController extends Controller
 {
@@ -128,8 +129,47 @@ class InventoryController extends Controller
 
     public function display_index(Request $request)
     {
+        $user = Auth::user();
+
+        $isMainAdmin = $user->is_protected && $user->role === 'admin';
+        // Load all permissions only once.
+        $permissions = $isMainAdmin
+            ? collect()
+            : $user->permissions()->pluck('name')->flip();
+
+        // All permission checks below are now in-memory.
+        $permissionNames = [
+            'view_assets',
+            'create_asset',
+            'create_multiple_assets',
+            'edit_asset',
+            'delete_asset',
+            'import_assets',
+            'export_assets',
+            'view_assignments',
+            'assign_assets',
+            'edit_assignments',
+            'delete_assignments',
+            'return_assets',
+            'undo_assignments',
+            'complete_repairs',
+            'download_liability',
+            'view_repair_history'
+        ];
+
+        $can = collect($permissionNames)->mapWithKeys(
+            fn ($permission) => [
+                $permission => $isMainAdmin || $permissions->has($permission)
+            ]
+        );
+
+        $canViewAssets = $can['view_assets'];
+        $canViewAssignments = $can['view_assignments'];
+        $canViewRepairHistory = $can['view_repair_history'];
+
+
         // $assets = Asset::with(['hardware','assignment','software','audit'])->get();
-        $asset_query = Asset::with(['hardware', 'software', 'audit','currentAssignment.department', 'device_type']);
+        $asset_query = $canViewAssets ? Asset::with(['hardware', 'software', 'audit','currentAssignment.department', 'device_type']) : null;
         if ($request->filled('search')) {
             $search = $request->search;
             $asset_query->where(function ($query) use ($search) {
@@ -157,12 +197,12 @@ class InventoryController extends Controller
         if ($request->filled('status')) {
             $asset_query->where('status', $request->status);
         }
-        $assets = $asset_query->paginate(10, ['*'], 'asset_page')->withQueryString()->fragment('assets');
+        $assets = $canViewAssets ? $asset_query->paginate(10, ['*'], 'asset_page')->withQueryString()->fragment('assets') : null;
 
 
 
         // $assignments = Assignment::with('asset')->paginate(10, ['*'], 'assignment_page');
-        $assignment = Assignment::query()
+        $assignment = $canViewAssignments ? Assignment::query()
             ->select('assignments.*')
             ->addSelect([
                 'has_new_user' => DB::table('assignments as newer')
@@ -174,7 +214,7 @@ class InventoryController extends Controller
             ->with([
                 'asset',
                 'department'
-            ]);
+            ]) : null;
         if ($request->filled('assignment_search')) {
             $assignment_search = $request->assignment_search;
             $assignment->where(function ($assignment_query) use ($assignment_search) {
@@ -191,9 +231,9 @@ class InventoryController extends Controller
         if ($request->filled('assignment_status')) {
             $assignment->where('status', $request->assignment_status);
         }
-        $assignments = $assignment->paginate(10, ['*'], 'assignment_page')->withQueryString()->fragment('assignment');
+        $assignments = $canViewAssignments ? $assignment->paginate(10, ['*'], 'assignment_page')->withQueryString()->fragment('assignment') : null;
 
-        $latest_repairs = RepairHistory::whereIn(
+        $latest_repairs = $canViewAssignments ? RepairHistory::whereIn(
             'assignment_id',
             $assignments->getCollection()->pluck('id')
         )
@@ -201,10 +241,10 @@ class InventoryController extends Controller
         ->orderByDesc('id')
         ->get()
         ->unique('assignment_id')
-        ->keyBy('assignment_id');
+        ->keyBy('assignment_id') : null;
 
         // $repair_history = RepairHistory::with('asset')->paginate(10, ['*'], 'repair_page');
-        $repair_history_query = RepairHistory::with('asset');
+        $repair_history_query = $canViewRepairHistory ? RepairHistory::with('asset') : null;
         if ($request->filled('repair_search')) {
             $repair_search = $request->repair_search;
             $repair_history_query->where(function ($repair) use ($repair_search) {
@@ -217,7 +257,7 @@ class InventoryController extends Controller
         if ($request->filled('repair_status')) {
             $repair_history_query->where('repair_status', $request->repair_status);
         }
-        $repair_history = $repair_history_query->paginate(10, ['*'], 'repair_page')->withQueryString()->fragment('repair_history');
+        $repair_history = $canViewRepairHistory ? $repair_history_query->paginate(10, ['*'], 'repair_page')->withQueryString()->fragment('repair_history') : null;
 
 
         $asset_counts = Asset::query()
@@ -251,7 +291,11 @@ class InventoryController extends Controller
             'device_type',
             'department',
             'total_per_device',
-            'latest_repairs'
+            'latest_repairs',
+            'canViewAssets',
+            'canViewAssignments',
+            'canViewRepairHistory',
+            'can'
         ));
 
         return view('inventories.index', compact('data'));

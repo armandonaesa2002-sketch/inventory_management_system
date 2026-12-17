@@ -144,7 +144,9 @@
                         <span class="stat-value">{{$data['total_lost'] ?? 0}}</span>
                     </div>
                 </div>
-
+               
+                
+                @if($data['canViewAssets'])
                 <section class="card" id="assets">
                     <div class="section-header">
                         <h2>Assets</h2>
@@ -194,15 +196,23 @@
                                 </a>
                                 @endif
                             </form>
+                            @if($data['can']['import_assets'])
                             <a class="btn btn-primary" href="{{route('assets.import.form')}}">Import</a>
+                            @endif
                             <div class="section-header-buttons">
+                                @if($data['can']['export_assets'])
                                 <a href="{{ route('inventory.export', [
                                 'search' => request('search'),
                                 'device_type' => request('device_type'),
                                 'status' => request('status'),
                             ]) }}" class="btn btn-primary @if($data['assets']->isEmpty()) display_none @endif">Export Excel</a>
+                                @endif
+                                @if($data['can']['create_asset'])
                                 <a class="btn btn-primary" href="{{route('inventory.create')}}">+ Add Item</a>
+                                @endif
+                                @if($data['can']['create_multiple_assets'])
                                 <a class="btn btn-primary" href="{{route('inventory.create_multiple')}}">+ Add Multiple Item</a>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -249,11 +259,15 @@
                                         </span>
                                     </td>
                                     <td colspan="3">
+                                        @if($data['can']['edit_asset'])
                                         <a class="btn btn-sm btn-outline" href="{{route('inventory.edit', ['asset' => $asset])}}?{{ http_build_query(request()->query())}}">Edit</a>
-
+                                        @endif
+                                        @if($data['can']['delete_asset'])
                                         <a class="btn btn-sm btn-danger" href="{{route('inventory.remove', ['asset' => $asset])}}?{{ http_build_query(request()->query())}}">Delete</a>
-
+                                        @endif
+                                        @if($data['can']['view_assets'])
                                         <a class="btn btn-sm btn-secondary" href="{{route('inventory.view_asset', ['asset' => $asset])}}?{{ http_build_query(request()->query())}}">View</a>
+                                        @endif
                                     </td>
                                 </tr>
                                 @empty
@@ -269,7 +283,9 @@
                     </div>
 
                 </section>
+                @endif
 
+                @if($data['canViewAssignments'])
                 <section class="card" id="assignment">
                     <div class="section-header">
                         <h2>User Assignment</h2>
@@ -443,8 +459,7 @@
                         {{ $data['assignments']->links() }}
                     </div>
                 </section>
-
-
+                
                 <!-- MARK AS DONE MODAL  -->
                 <div id="completeRepairModal" class="modal">
                     <div class="modal-content">
@@ -487,10 +502,10 @@
                         </form>
                     </div>
                 </div>
+                @endif
 
 
-
-
+                @if($data['canViewRepairHistory'])
                 <section class="card" id="repair_history">
                     <div class="section-header">
                         <h2>Repair History</h2>
@@ -572,6 +587,7 @@
                     </div>
 
                 </section>
+                @endif
             </div>
         </main>
     </div>
