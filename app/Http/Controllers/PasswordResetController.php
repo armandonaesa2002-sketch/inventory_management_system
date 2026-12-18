@@ -22,6 +22,16 @@ class PasswordResetController extends Controller
             'email' => 'required|email|exists:users,email',
         ]);
 
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user->status) {
+            return back()
+                ->withErrors([
+                    'email' => 'This account is deactivated. Please contact the administrator.',
+                ])
+                ->withInput();
+        }
+
         $status = Password::sendResetLink(
             $request->only('email')
         );
@@ -44,6 +54,14 @@ class PasswordResetController extends Controller
             'email' => 'required|email',
             'password' => 'required|min:8|confirmed',
         ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        if ($user && !$user->status) {
+            return back()->withErrors([
+                'email' => 'This account is deactivated. Please contact the administrator.',
+            ]);
+        }
 
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),

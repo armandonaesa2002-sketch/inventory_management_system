@@ -29,6 +29,7 @@ class LoginController extends Controller
         $credentials = [
             $field => $login,
             'password' => $request->password,
+            'status' => true,
         ];
 
         // Check if Remember Me is checked
@@ -42,7 +43,7 @@ class LoginController extends Controller
 
         return back()
             ->withErrors([
-                'login' => 'Invalid name/email or password.',
+                'login' => 'Invalid name/email, password or account is deactivated.',
             ])
             ->onlyInput('login');
     }

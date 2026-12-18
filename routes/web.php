@@ -36,7 +36,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
 
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
 
     Route::get('/inventory/asset_tag/{type}', [InventoryController::class, 'generate_tag']);
     //Mismong Page na ivivisit ni user '/inventory'
