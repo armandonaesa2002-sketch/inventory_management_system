@@ -149,7 +149,9 @@
                                         <th>Date Updated</th>
                                         <th>Status</th>
                                         <th>Remarks</th>
+                                        @if($can['download_liability'])
                                         <th>Liability</th>
+                                        @endif
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -162,9 +164,11 @@
                                         <td>{{$assignment->updated_at ? $assignment->updated_at->format('M d, Y h:i A') : '—'}}</td>
                                         <td>{{$assignment->status}}</td>
                                         <td>{{$assignment->remarks}}</td>
+                                        @if($can['download_liability'])
                                         <td>
                                             <a class="btn btn-sm btn-outline" href="{{route('inventory.liability_form', ['assignment' => $assignment])}}">Print Liability</a>
                                         </td>
+                                        @endif
 
                                     </tr>
                                     @empty

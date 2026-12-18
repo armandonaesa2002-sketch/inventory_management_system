@@ -340,8 +340,9 @@
                             </form>
 
                             <div class="section-header-buttons">
-
+                                @if($data['can']['assign_assets'])
                                 <a class="btn btn-primary" href="{{route('inventory.assign')}}">Assign Asset</a>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -393,54 +394,64 @@
                                     <td>{{$assignment->remarks}}</td>
 
                                     @if(!$has_new_user)
-                                    @if($assignment->status === 'In Use')
-                                    <td colspan="4">
-                                        <a class="btn btn-sm btn-outline" href="{{route('inventory.edit_assignment', ['assignment' => $assignment])}}?{{ http_build_query(request()->query())}}">Edit</a>
+                                        @if($assignment->status === 'In Use')
+                                        <td colspan="4">
+                                            @if($data['can']['edit_assignments'])
+                                            <a class="btn btn-sm btn-outline" href="{{route('inventory.edit_assignment', ['assignment' => $assignment])}}?{{ http_build_query(request()->query())}}">Edit</a>
+                                            @endif
+                                            @if($data['can']['delete_assignments'])
+                                            <a class="btn btn-sm btn-danger" href="{{route('inventory.delete_assignment', ['assignment' => $assignment])}}?{{ http_build_query(request()->query())}}">Delete</a>
+                                            @endif
+                                            @if($data['can']['return_assets'])
+                                            <a class="btn btn-sm btn-secondary" href="{{route('inventory.returnpage_assignment', ['assignment' => $assignment])}}?{{ http_build_query(request()->query())}}">Return</a>
+                                            @endif
+                                            @if($data['can']['download_liability'])
+                                            <a class="btn btn-sm btn-outline" href="{{route('inventory.liability_form', ['assignment' => $assignment])}}">Print Liability</a>
+                                            @endif
 
-                                        <a class="btn btn-sm btn-danger" href="{{route('inventory.delete_assignment', ['assignment' => $assignment])}}?{{ http_build_query(request()->query())}}">Delete</a>
+                                            @if($canUndoRepair)
 
-                                        <a class="btn btn-sm btn-secondary" href="{{route('inventory.returnpage_assignment', ['assignment' => $assignment])}}?{{ http_build_query(request()->query())}}">Return</a>
-                                        <a class="btn btn-sm btn-outline" href="{{route('inventory.liability_form', ['assignment' => $assignment])}}">Print Liability</a>
+                                                @if($data['can']['undo_assignments'])
+                                                <form action="{{route('inventory.undo_return', ['assignment' => $assignment])}}"
+                                                    method="POST"
+                                                    onsubmit="return confirm('Undo action for this asset?');">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <button type="submit" class="btn btn-sm btn-outline">
+                                                        Undo Action
+                                                    </button>
+                                                </form>
+                                                @endif
+                                            @endif
+                                        </td>
+                                        @else
+                                        <td colspan="4">
+                                            <div style="display: flex; gap:5px;">
+                                                @if($data['can']['undo_assignments'])
 
+                                                <form action="{{route('inventory.undo_return', ['assignment' => $assignment])}}"
+                                                    method="POST"
+                                                    onsubmit="return confirm('Undo action for this asset?');">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <button type="submit" class="btn btn-sm btn-outline">
+                                                        Undo Action
+                                                    </button>
+                                                </form>
+                                                @endif
+                                                @if($data['can']['complete_repairs'])
+                                                    @if($assignment->status === 'For Repair')
 
-                                        @if($canUndoRepair)
-
-
-                                        <form action="{{route('inventory.undo_return', ['assignment' => $assignment])}}"
-                                            method="POST"
-                                            onsubmit="return confirm('Undo action for this asset?');">
-                                            @csrf
-                                            @method('PUT')
-                                            <button type="submit" class="btn btn-sm btn-outline">
-                                                Undo Action
-                                            </button>
-                                        </form>
+                                                    <button onclick="openCompleteModal()" class="btn btn-sm btn-outline status-returned modalreturn"
+                                                        data-id="{{ $assignment->id }}"
+                                                        data-asset="{{ $assignment->asset->asset_tag }}">
+                                                        Mark as Complete
+                                                    </button>
+                                                    @endif
+                                                @endif
+                                            </div>
+                                        </td>
                                         @endif
-                                    </td>
-                                    @else
-                                    <td colspan="4">
-                                        <div style="display: flex; gap:5px;">
-
-                                            <form action="{{route('inventory.undo_return', ['assignment' => $assignment])}}"
-                                                method="POST"
-                                                onsubmit="return confirm('Undo action for this asset?');">
-                                                @csrf
-                                                @method('PUT')
-                                                <button type="submit" class="btn btn-sm btn-outline">
-                                                    Undo Action
-                                                </button>
-                                            </form>
-                                            @if($assignment->status === 'For Repair')
-
-                                            <button onclick="openCompleteModal()" class="btn btn-sm btn-outline status-returned modalreturn"
-                                                data-id="{{ $assignment->id }}"
-                                                data-asset="{{ $assignment->asset->asset_tag }}">
-                                                Mark as Complete
-                                            </button>
-                                        </div>
-                                        @endif
-                                    </td>
-                                    @endif
                                     @else
                                     <td colspan="3" class="text-muted">
                                         Reassigned - Action Unavailable

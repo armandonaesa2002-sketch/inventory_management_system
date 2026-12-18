@@ -51,27 +51,27 @@ Route::middleware('auth')->group(function () {
     Route::put('/inventory/{asset}/update', [InventoryController::class, 'update_asset'])->middleware('permission:edit_asset')->name('inventory.update_asset');
 
     //Assignment Route
-    Route::get('/inventory/assign', [AssignmentController::class, 'assign'])->name('inventory.assign');
-    Route::put('/inventory/assign-user', [AssignmentController::class, 'assign_user'])->name('inventory.assign_user');
+    Route::get('/inventory/assign', [AssignmentController::class, 'assign'])->middleware('permission:assign_assets')->name('inventory.assign');
+    Route::put('/inventory/assign-user', [AssignmentController::class, 'assign_user'])->middleware('permission:assign_assets')->name('inventory.assign_user');
     //edit Assignment
-    Route::get('/inventory/{assignment}/edit_assignment', [AssignmentController::class, 'edit_assignment'])->name('inventory.edit_assignment');
-    Route::put('/inventory/{assignment}/update_assignment', [AssignmentController::class, 'update_assignment'])->name('inventory.update_assignment');
-    Route::get('/inventory/{assignment}/delete_assignment', [AssignmentController::class, 'delete_assignment'])->name('inventory.delete_assignment');
-    Route::delete('/inventory/{assignment}/remove_assignment', [AssignmentController::class, 'remove_assignment'])->name('inventory.remove_assignment');
+    Route::get('/inventory/{assignment}/edit_assignment', [AssignmentController::class, 'edit_assignment'])->middleware('permission:edit_assignments')->name('inventory.edit_assignment');
+    Route::put('/inventory/{assignment}/update_assignment', [AssignmentController::class, 'update_assignment'])->middleware('permission:edit_assignments')->name('inventory.update_assignment');
+    Route::get('/inventory/{assignment}/delete_assignment', [AssignmentController::class, 'delete_assignment'])->middleware('permission:delete_assignments')->name('inventory.delete_assignment');
+    Route::delete('/inventory/{assignment}/remove_assignment', [AssignmentController::class, 'remove_assignment'])->middleware('permission:delete_assignments')->name('inventory.remove_assignment');
     //Return Assignment
-    Route::get('/inventory/{assignment}/returnpage_assignment', [AssignmentController::class, 'returnpage_assignment'])->name('inventory.returnpage_assignment');
-    Route::put('/inventory/{assignment}/confirm_return', [AssignmentController::class, 'confirm_return'])->name('inventory.confirm_return');
+    Route::get('/inventory/{assignment}/returnpage_assignment', [AssignmentController::class, 'returnpage_assignment'])->middleware('permission:return_assets')->name('inventory.returnpage_assignment');
+    Route::put('/inventory/{assignment}/confirm_return', [AssignmentController::class, 'confirm_return'])->middleware('permission:return_assets')->name('inventory.confirm_return');
     //Undo Return
-    Route::put('/inventory/{assignment}/undo_return', [AssignmentController::class, 'undo_return'])->name('inventory.undo_return');
+    Route::put('/inventory/{assignment}/undo_return', [AssignmentController::class, 'undo_return'])->middleware('permission:undo_assignments')->name('inventory.undo_return');
     //Mark as complete
-    Route::post('/inventory/{id}/mark_as_complete', [AssignmentController::class, 'mark_as_complete'])->name('inventory.mark_as_complete');
+    Route::post('/inventory/{id}/mark_as_complete', [AssignmentController::class, 'mark_as_complete'])->middleware('permission:complete_repairs')->name('inventory.mark_as_complete');
     //Multiple Creation
-    Route::get('/inventory/create_multiple', [InventoryController::class, 'create_multiple'])->name('inventory.create_multiple');
-    Route::post('/inventory/confirm_multipleCreate', [InventoryController::class, 'confirm_multipleCreate'])->name('inventory.confirm_multipleCreate');
+    Route::get('/inventory/create_multiple', [InventoryController::class, 'create_multiple'])->middleware('permission:create_multiple_assets')->name('inventory.create_multiple');
+    Route::post('/inventory/confirm_multipleCreate', [InventoryController::class, 'confirm_multipleCreate'])->middleware('permission:create_multiple_assets')->name('inventory.confirm_multipleCreate');
     //View Asset
-    Route::get('/inventory/{asset}/view_asset', [InventoryController::class, 'view_asset'])->name('inventory.view_asset');
+    Route::get('/inventory/{asset}/view_asset', [InventoryController::class, 'view_asset'])->middleware('permission:view_assets')->name('inventory.view_asset');
     //Liability Form
-    Route::get('/inventory/{assignment}/liability_form', [AssignmentController::class, 'print_liabilityform'])->name('inventory.liability_form');
+    Route::get('/inventory/{assignment}/liability_form', [AssignmentController::class, 'print_liabilityform'])->middleware('permission:download_liability')->name('inventory.liability_form');
     //Export Excel
     Route::get('/inventory/export', [InventoryController::class, 'export'])->middleware('permission:export_assets')->name('inventory.export');
     //Ink Stock

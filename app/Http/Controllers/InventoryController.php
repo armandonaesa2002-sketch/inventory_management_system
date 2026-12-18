@@ -542,6 +542,24 @@ class InventoryController extends Controller
 
     public function view_asset(Asset $asset)
     {
+        $user = Auth::user();
+
+        $isMainAdmin = $user->is_protected && $user->role === 'admin';
+
+        $permissions = $isMainAdmin
+            ? collect()
+            : $user->permissions()->pluck('name')->flip();
+
+        $permissionNames = [
+            'view_assets',
+            'download_liability',
+        ];
+
+        $can = collect($permissionNames)->mapWithKeys(
+            fn ($permission) => [
+                $permission => $isMainAdmin || $permissions->has($permission)
+            ]
+        );
 
         $asset->load([
             'hardware',
@@ -554,7 +572,7 @@ class InventoryController extends Controller
             },
         ]);
         $device_type = DeviceType::where('id', $asset->device_type_id)->firstOrFail();
-        return view('inventories.asset_view', compact('asset', 'device_type'));
+        return view('inventories.asset_view', compact('asset', 'device_type', 'can'));
     }
 
     public function export(Request $request)
