@@ -596,6 +596,9 @@
 
                         </table>
                     </div>
+                    <div class="pagination-wrapper">
+                        {{ $data['repair_history']->links() }}
+                    </div>
 
                 </section>
                 @endif
