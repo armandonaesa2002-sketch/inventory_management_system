@@ -502,6 +502,7 @@ class SettingsController extends Controller
                 'create_asset',
                 'create_multiple_assets',
                 'edit_asset',
+                'export_assets',
 
                 // User Assignment
                 'view_assignments',
