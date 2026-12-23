@@ -98,4 +98,65 @@ class ActivityObserver
             'user_agent' => request()->userAgent(),
         ]);
     }
+
+    public function logPermissionSync(
+        Model $user,
+        array $changes,
+        array $oldPermissions,
+        array $newPermissions
+    ): void {
+        // Newly assigned permissions
+        foreach ($changes['attached'] ?? [] as $permissionId) {
+            $this->logPermissionChange(
+                $user,
+                'assigned',
+                $permissionId,
+                null,
+                $newPermissions[$permissionId] ?? 'Unknown Permission'
+            );
+        }
+
+        // Removed permissions
+        foreach ($changes['detached'] ?? [] as $permissionId) {
+            $this->logPermissionChange(
+                $user,
+                'removed',
+                $permissionId,
+                $oldPermissions[$permissionId] ?? 'Unknown Permission',
+                null
+            );
+        }
+    }
+
+    private function logPermissionChange(
+        Model $user,
+        string $action,
+        int $permissionId,
+        ?string $oldPermission,
+        ?string $newPermission
+    ): void {
+        ActivityLog::create([
+            'user_id' => Auth::id(),
+            'action' => $action,
+            'module' => 'UserPermission',
+            'description' => ucfirst($action) . ' permission: ' .
+                ($newPermission ?? $oldPermission),
+
+            'subject_type' => get_class($user),
+            'subject_id' => $user->getKey(),
+
+            'old_values' => $oldPermission ? [
+                'permission_id' => $permissionId,
+                'permission_name' => $oldPermission,
+            ] : [],
+
+            'new_values' => $newPermission ? [
+                'permission_id' => $permissionId,
+                'permission_name' => $newPermission,
+            ] : [],
+
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
+    }
 }

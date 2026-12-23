@@ -53,6 +53,9 @@ class User extends Authenticatable
     }
 
     public function permissions(){
-        return $this->belongsToMany(Permission::class, 'user_permissions')->withTimestamps();
+        return $this->belongsToMany(Permission::class, 'user_permissions')
+        ->using(UserPermission::class)
+        ->withPivot('id')
+        ->withTimestamps();
     }
 }

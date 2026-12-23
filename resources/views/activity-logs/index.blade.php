@@ -4,11 +4,14 @@
 <div class="container">
     <div class="activity-page">
 
-        <div class="activity-heading">
+        <div class="activity-heading top-bar">
             <div>
-                <h2>Activity Logs</h2>
+                <h1>Activity Logs</h1>
                 <p>Track and monitor system activities.</p>
             </div>
+            <a href="{{ route('inventory.settings') }}" class="btn btn-outline">
+                Back to Settings
+            </a>
         </div>
 
         {{-- Summary cards --}}
@@ -36,7 +39,7 @@
                         <span>{{ $user->name }}</span>
                     </div>
                 @empty
-                    <p class="online-stat-empty">Walang user na online ngayon.</p>
+                    <p class="online-stat-empty">No Active User</p>
                 @endforelse
             </div>
         </details>

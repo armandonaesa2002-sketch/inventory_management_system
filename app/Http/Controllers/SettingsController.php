@@ -15,6 +15,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Permission;
+use App\Observers\ActivityObserver;
 
 class SettingsController extends Controller
 {
@@ -49,7 +50,8 @@ class SettingsController extends Controller
             'delete_users',
             'change_own_password',
             'edit_own_profile',
-            'revert_import_batches'
+            'revert_import_batches',
+            'view_activity_logs'
         ];
 
         $can = collect($permissionNames)->mapWithKeys(
@@ -493,6 +495,9 @@ class SettingsController extends Controller
                 'change_user_status',
                 'assign_user_roles',
                 'manage_user_permissions',
+
+                // Activity Log
+                'view_activity_logs',
             ],
 
             // STAFF - Operational access, limited management
@@ -589,9 +594,24 @@ class SettingsController extends Controller
             $permissionIds = Permission::whereIn(
                 'name',
                 $this->defaultPermissions($validated['role'])
-            )->pluck('id');
+            )->pluck('id')->toArray();
 
-            $user->permissions()->sync($permissionIds);
+            // Sync permissions
+            $changes = $user->permissions()->sync($permissionIds);
+
+            // Get newly assigned permission names
+            $newPermissions = Permission::whereIn(
+                'id',
+                $changes['attached']
+            )->pluck('name', 'id')->toArray();
+
+            // Log permission assignments
+            app(ActivityObserver::class)->logPermissionSync(
+                $user,
+                $changes,
+                [],
+                $newPermissions
+            );
         });
 
         return back()->with('user-success', 'User created successfully.')->withFragment('user_alert');
@@ -714,7 +734,27 @@ class SettingsController extends Controller
                 ]);
             }
 
-            $user->permissions()->sync($permissionIds);
+            // Get existing permissions before sync
+            $oldPermissions = $user->permissions()
+                ->pluck('permissions.name', 'permissions.id')
+                ->toArray();
+
+            // Sync permissions
+            $changes = $user->permissions()->sync($permissionIds);
+
+            // Get newly assigned permissions
+            $newPermissions = Permission::whereIn(
+                'id',
+                $changes['attached']
+            )->pluck('name', 'id')->toArray();
+
+            // Log permission changes
+            app(ActivityObserver::class)->logPermissionSync(
+                $user,
+                $changes,
+                $oldPermissions,
+                $newPermissions
+            );
         });
 
         return back()->with('user-success', 'User account updated successfully.')->withFragment('user_alert');

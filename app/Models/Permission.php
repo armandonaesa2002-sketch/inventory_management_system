@@ -13,6 +13,9 @@ class Permission extends Model
     ];
 
     public function users(){
-        return $this->belongsToMany(User::class,'user_permissions')->withTimestamps();
+        return $this->belongsToMany(User::class, 'user_permissions')
+        ->using(UserPermission::class)
+        ->withPivot('id')
+        ->withTimestamps();
     }
 }

@@ -16,6 +16,7 @@ use App\Models\Permission;
 use App\Models\PreparedBy;
 use App\Models\RepairHistory;
 use App\Models\User;
+use App\Models\UserPermission;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -45,6 +46,7 @@ class AppServiceProvider extends ServiceProvider
         PreparedBy::observe(ActivityObserver::class);
         RepairHistory::observe(ActivityObserver::class);
         User::observe(ActivityObserver::class);
+        UserPermission::observe(ActivityObserver::class);
 
         Blade::directive('statusColor', function ($status) {
             return "<?php

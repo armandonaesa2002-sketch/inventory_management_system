@@ -10,9 +10,11 @@
                 <h1>Settings</h1>
                 <p class="text-muted">Manage preferences of inventory management</p>
             </div>
+            @if($data['can']['view_activity_logs'])
             <a href="{{ route('activity-logs.index') }}" class="btn btn-outline">
                 Activity Logs
             </a>
+            @endif
         </header>
         @if($data['canViewDeviceTypes'])
         <section class="card" id="assets">
@@ -1259,6 +1261,12 @@
                                         <label class="radio-label">
                                             <input type="checkbox" name="permissions[]" value="manage_user_permissions">
                                             Manage User Permissions
+                                        </label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="radio-label">
+                                            <input type="checkbox" name="permissions[]" value="view_activity_logs">
+                                            View Activity Logs
                                         </label>
                                     </div>
                                 </div>

@@ -135,9 +135,10 @@ Route::patch('/user/{id}/toggle', [SettingsController::class, 'toggle_user'])
 Route::delete('/user/{id}/delete', [SettingsController::class, 'delete_user'])
     ->middleware('permission:delete_users')
     ->name('user.delete');
-
-
-Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+    
+    
+    Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+        ->middleware('permission:view_activity_logs')
         ->name('activity-logs.index');
 
 });
