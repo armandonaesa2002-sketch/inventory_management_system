@@ -138,6 +138,88 @@
 
                         $oldValues = is_array($oldValues) ? $oldValues : [];
                         $newValues = is_array($newValues) ? $newValues : [];
+
+                        $fieldMappings = [
+                            'Asset' => [
+                                'device_type_id' => [
+                                    'model' => \App\Models\DeviceType::class,
+                                    'field' => 'name',
+                                ],
+                            ],
+
+                            'AssetImportBatch' => [
+                                'imported_by' => [
+                                    'model' => \App\Models\User::class,
+                                    'field' => 'name',
+                                ],
+                            ],
+
+                            'Assignment' => [
+                                'asset_id' => [
+                                    'model' => \App\Models\Asset::class,
+                                    'field' => 'asset_tag',
+                                ],
+                                'department_id' => [
+                                    'model' => \App\Models\Department::class,
+                                    'field' => 'name',
+                                ],
+                                'preparedby_id' => [
+                                    'model' => \App\Models\PreparedBy::class,
+                                    'field' => 'name',
+                                ],
+                            ],
+
+                            'InkTransaction' => [
+                                'ink_stock_id' => [
+                                    'model' => \App\Models\InkStock::class,
+                                    'field' => 'brand',
+                                ],
+                            ],
+
+                            'UserPermission' => [
+                                'user_id' => [
+                                    'model' => \App\Models\User::class,
+                                    'field' => 'name',
+                                ],
+                                'permission_id' => [
+                                    'model' => \App\Models\Permission::class,
+                                    'field' => 'label',
+                                ],
+                            ],
+                        ];
+
+                        $resolveValues = function ($values) use ($log, $fieldMappings) {
+                            foreach ($values as $key => $value) {
+
+                                // Special handling for InkTransaction
+                                if ($log->module === 'InkTransaction' && $key === 'ink_stock_id') {
+                                    $stock = \App\Models\InkStock::find($value);
+
+                                    $values[$key] = $stock
+                                        ? $stock->brand . ' ' . $stock->type . ': ' . $stock->color
+                                        : "ID: {$value} (Deleted)";
+
+                                    continue;
+                                }
+
+                                $mapping = $fieldMappings[$log->module][$key] ?? null;
+
+                                if (!$mapping || empty($value)) {
+                                    continue;
+                                }
+
+                                $related = $mapping['model']::find($value);
+
+                                $values[$key] = $related
+                                    ? $related->{$mapping['field']}
+                                    : "ID: {$value} (Deleted)";
+                            }
+
+                            return $values;
+                        };
+
+                        $oldValues = $resolveValues($oldValues);
+                        $newValues = $resolveValues($newValues);
                     @endphp
 
                     <details class="activity-details">

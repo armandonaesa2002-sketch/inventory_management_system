@@ -1326,6 +1326,10 @@
                 @csrf
                 <div class="form-row">
                     <div class="form-group">
+                        <label for="name">Role</label>
+                        <input class="input" type="text" style="text-transform: uppercase;" id="role" name="role" value="{{$data['user']->role}}" disabled>
+                    </div>
+                    <div class="form-group">
                         <label for="name">Name</label>
                         <input class="input" type="text" id="name" name="name" value="{{$data['user']->name}}" required>
                     </div>
