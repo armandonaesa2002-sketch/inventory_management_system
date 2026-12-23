@@ -10,6 +10,9 @@
                 <h1>Settings</h1>
                 <p class="text-muted">Manage preferences of inventory management</p>
             </div>
+            <a href="{{ route('activity-logs.index') }}" class="btn btn-outline">
+                Activity Logs
+            </a>
         </header>
         @if($data['canViewDeviceTypes'])
         <section class="card" id="assets">

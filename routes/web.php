@@ -10,6 +10,7 @@ use App\Http\Controllers\PasswordResetController;
 use Mockery\Generator\StringManipulation\Pass\Pass;
 use App\Http\Controllers\AssetImportController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\ActivityLogController;
 
 Route::get('/', function () {
     if (Auth::check()) {
@@ -136,7 +137,8 @@ Route::delete('/user/{id}/delete', [SettingsController::class, 'delete_user'])
     ->name('user.delete');
 
 
-
+Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+        ->name('activity-logs.index');
 
 });
 
