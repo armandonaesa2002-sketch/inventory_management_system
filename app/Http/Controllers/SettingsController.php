@@ -626,7 +626,7 @@ class SettingsController extends Controller
 
         return back()->with('user-success', 'User created successfully.')->withFragment('user_alert');
     }
-    public function update_account(Request $request, $id)
+    public function update_account(Request $request, $id, ActivityLogContext $activityContext)
     {
         $user = User::findOrFail($id);
 
@@ -729,6 +729,10 @@ class SettingsController extends Controller
                 ->with('edit_user_id', $user->id)->withFragment('user_alert');
         }
 
+        $activityContext->start();
+
+            try {
+
         DB::transaction(function () use ($validated, $user, $permissionIds) {
 
             $user->update([
@@ -766,6 +770,10 @@ class SettingsController extends Controller
                 $newPermissions
             );
         });
+
+        } finally {
+            $activityContext->end();
+        }
 
         return back()->with('user-success', 'User account updated successfully.')->withFragment('user_alert');
     }

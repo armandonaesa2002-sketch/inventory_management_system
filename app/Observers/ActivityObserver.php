@@ -26,6 +26,9 @@ class ActivityObserver
 
     public function created(Model $model): void
     {
+        if ($model instanceof \App\Models\UserPermission) {
+            return;
+        }
         $this->log(
             $model,
             'created',
@@ -67,6 +70,9 @@ class ActivityObserver
 
     public function deleted(Model $model): void
     {
+        if ($model instanceof \App\Models\UserPermission) {
+            return;
+        }
         $this->log(
             $model,
             'deleted',
