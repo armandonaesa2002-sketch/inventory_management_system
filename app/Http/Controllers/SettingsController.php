@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Permission;
 use App\Observers\ActivityObserver;
+use App\Support\ActivityLogContext;
 
 class SettingsController extends Controller
 {
@@ -556,7 +557,7 @@ class SettingsController extends Controller
         return $permissions[$role] ?? [];
     }
 
-    public function create_account(Request $request)
+    public function create_account(Request $request, ActivityLogContext $activityContext)
     {
         $validator = Validator::make($request->all(),[
             'username' => 'required|string|max:255|unique:users,name',
@@ -580,39 +581,48 @@ class SettingsController extends Controller
             abort(403, 'Only the Main Admin can create Admin accounts.');
         }
 
-        DB::transaction(function () use ($validated) {
+        
+            $activityContext->start();
 
-            $user = User::create([
-                'name' => $validated['username'],
-                'email' => $validated['email'],
-                'password' => $validated['password'],
-                'role' => $validated['role'],
-                'status' => true,
-                'is_protected' => false,
-            ]);
+            try {
 
-            $permissionIds = Permission::whereIn(
-                'name',
-                $this->defaultPermissions($validated['role'])
-            )->pluck('id')->toArray();
+                DB::transaction(function () use ($validated) {
 
-            // Sync permissions
-            $changes = $user->permissions()->sync($permissionIds);
+                    $user = User::create([
+                        'name' => $validated['username'],
+                        'email' => $validated['email'],
+                        'password' => $validated['password'],
+                        'role' => $validated['role'],
+                        'status' => true,
+                        'is_protected' => false,
+                    ]);
 
-            // Get newly assigned permission names
-            $newPermissions = Permission::whereIn(
-                'id',
-                $changes['attached']
-            )->pluck('name', 'id')->toArray();
+                    $permissionIds = Permission::whereIn(
+                        'name',
+                        $this->defaultPermissions($validated['role'])
+                    )->pluck('id')->toArray();
 
-            // Log permission assignments
-            app(ActivityObserver::class)->logPermissionSync(
-                $user,
-                $changes,
-                [],
-                $newPermissions
-            );
-        });
+                    // Sync permissions
+                    $changes = $user->permissions()->sync($permissionIds);
+
+                    // Get newly assigned permission names
+                    $newPermissions = Permission::whereIn(
+                        'id',
+                        $changes['attached']
+                    )->pluck('name', 'id')->toArray();
+
+                    // Log permission assignments
+                    app(ActivityObserver::class)->logPermissionSync(
+                        $user,
+                        $changes,
+                        [],
+                        $newPermissions
+                    );
+                });
+
+            } finally {
+                $activityContext->end();
+            }
 
         return back()->with('user-success', 'User created successfully.')->withFragment('user_alert');
     }

@@ -1839,9 +1839,7 @@ a {
 }
 
 .activity-detail-content {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    display: block;
     margin-top: 12px;
     padding: 12px;
     border-radius: 8px;
@@ -2031,4 +2029,96 @@ a {
     padding: 8px;
     color: #64748b;
     font-size: 13px;
+}
+
+/* Group activity details */
+.activity-details > summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* Individual activity row */
+.activity-record {
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.activity-record:last-of-type {
+    border-bottom: none;
+}
+
+.activity-record > summary {
+    cursor: pointer;
+    padding: 12px 14px;
+    list-style: none;
+}
+
+.activity-record > summary::-webkit-details-marker {
+    display: none;
+}
+
+.activity-record > summary::marker {
+    content: "";
+}
+
+.activity-record > summary:hover {
+    background: #f8fafc;
+}
+
+.activity-record-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.activity-record-summary strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.activity-record-summary small {
+    display: block;
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.activity-record-content {
+    padding: 12px 14px 16px;
+    background: #f8fafc;
+}
+
+.activity-record-content .activity-detail-section {
+    margin-bottom: 12px;
+}
+
+.activity-record-content .activity-detail-section:last-child {
+    margin-bottom: 0;
+}
+
+.activity-values-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.activity-information {
+    grid-column: 1 / -1;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 18px;
+    padding: 16px;
+    border-top: 1px solid #e5e7eb;
+}
+
+@media (max-width: 640px) {
+    .activity-filter-row {
+        grid-template-columns: 1fr;
+    }
+
+    .activity-values-grid {
+        grid-template-columns: 1fr;
+    }
 }

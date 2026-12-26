@@ -96,10 +96,16 @@
         </form>
 
         {{-- Recent activities --}}
+        
+        
         <section class="activity-list">
             <div class="activity-list-heading">Recent Activities</div>
 
-            @forelse($activityLogs as $log)
+            @forelse($activityLogs as $group)
+            @php
+                $log = $group->first();
+                $groupCount = $group->count();
+            @endphp
                 <article class="activity-item">
                     <div class="activity-item-top">
                         <div class="activity-item-main">
@@ -108,13 +114,30 @@
                             </div>
 
                             <div>
-                                <h4>{{ ucfirst($log->action) }} {{ $log->module }}</h4>
-                                <p>{{ $log->description }}</p>
+                                <h4>
+                                    {{ $log->module }}
+
+                                    @if($groupCount > 1)
+                                        <small>({{ $groupCount }} activities)</small>
+                                    @endif
+                                </h4>
+
+                                <p>
+                                    {{ $log->description }}
+
+                                    @if($groupCount > 1)
+                                        and {{ $groupCount - 1 }} related activities
+                                    @endif
+                                </p>
                             </div>
                         </div>
 
                         <span class="activity-badge activity-badge-{{ $log->action }}">
                             {{ ucfirst($log->action) }}
+
+                            @if($groupCount > 1)
+                                +{{ $groupCount - 1 }}
+                            @endif
                         </span>
                     </div>
 
@@ -123,151 +146,145 @@
                         <time>{{ $log->created_at->format('M d · h:i A') }}</time>
                     </div>
 
-                    @php
-                        $oldValues = $log->old_values ?? [];
-                        $newValues = $log->new_values ?? [];
+                    
 
-                        // Kung naka-store bilang JSON string, i-convert muna sa array.
-                        if (is_string($oldValues)) {
-                            $oldValues = json_decode($oldValues, true) ?? [];
-                        }
-
-                        if (is_string($newValues)) {
-                            $newValues = json_decode($newValues, true) ?? [];
-                        }
-
-                        $oldValues = is_array($oldValues) ? $oldValues : [];
-                        $newValues = is_array($newValues) ? $newValues : [];
-
-                        $fieldMappings = [
-                            'Asset' => [
-                                'device_type_id' => [
-                                    'model' => \App\Models\DeviceType::class,
-                                    'field' => 'name',
-                                ],
-                            ],
-
-                            'AssetImportBatch' => [
-                                'imported_by' => [
-                                    'model' => \App\Models\User::class,
-                                    'field' => 'name',
-                                ],
-                            ],
-
-                            'Assignment' => [
-                                'asset_id' => [
-                                    'model' => \App\Models\Asset::class,
-                                    'field' => 'asset_tag',
-                                ],
-                                'department_id' => [
-                                    'model' => \App\Models\Department::class,
-                                    'field' => 'name',
-                                ],
-                                'preparedby_id' => [
-                                    'model' => \App\Models\PreparedBy::class,
-                                    'field' => 'name',
-                                ],
-                            ],
-
-                            'InkTransaction' => [
-                                'ink_stock_id' => [
-                                    'model' => \App\Models\InkStock::class,
-                                    'field' => 'brand',
-                                ],
-                            ],
-
-                            'UserPermission' => [
-                                'user_id' => [
-                                    'model' => \App\Models\User::class,
-                                    'field' => 'name',
-                                ],
-                                'permission_id' => [
-                                    'model' => \App\Models\Permission::class,
-                                    'field' => 'label',
-                                ],
-                            ],
-                        ];
-
-                        $resolveValues = function ($values) use ($log, $fieldMappings) {
-                            foreach ($values as $key => $value) {
-
-                                // Special handling for InkTransaction
-                                if ($log->module === 'InkTransaction' && $key === 'ink_stock_id') {
-                                    $stock = \App\Models\InkStock::find($value);
-
-                                    $values[$key] = $stock
-                                        ? $stock->brand . ' ' . $stock->type . ': ' . $stock->color
-                                        : "ID: {$value} (Deleted)";
-
-                                    continue;
-                                }
-
-                                $mapping = $fieldMappings[$log->module][$key] ?? null;
-
-                                if (!$mapping || empty($value)) {
-                                    continue;
-                                }
-
-                                $related = $mapping['model']::find($value);
-
-                                $values[$key] = $related
-                                    ? $related->{$mapping['field']}
-                                    : "ID: {$value} (Deleted)";
-                            }
-
-                            return $values;
-                        };
-
-                        $oldValues = $resolveValues($oldValues);
-                        $newValues = $resolveValues($newValues);
-                    @endphp
-
+                    
                     <details class="activity-details">
-                        <summary>View Details <span aria-hidden="true">→</span></summary>
+                        <summary>
+                            View {{ $groupCount }} Activities
+                            <span aria-hidden="true">→</span>
+                        </summary>
 
                         <div class="activity-detail-content">
-                            <section class="activity-detail-section">
-                                <h5>Old Values</h5>
-                                @include('activity-logs.partials.value-list', ['values' => $oldValues])
-                            </section>
 
-                            <section class="activity-detail-section">
-                                <h5>New Values</h5>
-                                @include('activity-logs.partials.value-list', ['values' => $newValues])
-                            </section>
+                            {{-- Individual activities --}}
+                            @foreach($group as $item)
+                                @php
+                                    $oldValues = $item->old_values ?? [];
+                                    $newValues = $item->new_values ?? [];
 
-                            <section class="activity-detail-section">
+                                    if (is_string($oldValues)) {
+                                        $oldValues = json_decode($oldValues, true) ?? [];
+                                    }
+
+                                    if (is_string($newValues)) {
+                                        $newValues = json_decode($newValues, true) ?? [];
+                                    }
+
+                                    $oldValues = is_array($oldValues) ? $oldValues : [];
+                                    $newValues = is_array($newValues) ? $newValues : [];
+
+                                    $resolveValues = function ($values) use ($item, $fieldMappings, $relatedRecords) {
+
+                                        if (is_string($values)) {
+                                            $values = json_decode($values, true) ?? [];
+                                        }
+
+                                        if (!is_array($values)) {
+                                            return [];
+                                        }
+
+                                        foreach ($values as $key => $value) {
+
+                                            if ($value === null || $value === '') {
+                                                continue;
+                                            }
+
+                                            $mapping = $fieldMappings[$item->module][$key] ?? null;
+
+                                            if (!$mapping) {
+                                                continue;
+                                            }
+
+                                            $model = $mapping['model'];
+                                            $field = $mapping['field'];
+
+                                            // Kunin sa preloaded records, walang bagong SQL query.
+                                            $related = $relatedRecords[$model][$value] ?? null;
+
+                                            // Special handling para sa InkTransaction
+                                            if ($item->module === 'InkTransaction' && $key === 'ink_stock_id') {
+
+                                                $values[$key] = $related
+                                                    ? $related->brand . ' ' . $related->type . ': ' . $related->color
+                                                    : "ID: {$value} (Deleted)";
+
+                                                continue;
+                                            }
+
+                                            $values[$key] = $related
+                                                ? $related->{$field}
+                                                : "ID: {$value} (Deleted)";
+                                        }
+
+                                        return $values;
+                                    };
+
+                                    $oldValues = $resolveValues($oldValues);
+                                    $newValues = $resolveValues($newValues);
+                                @endphp
+
+                                {{-- Each activity has its own expandable details --}}
+                                <details class="activity-record">
+                                    <summary>
+                                        <div class="activity-record-summary">
+                                            <div>
+                                                <strong>{{ $item->description }}</strong>
+                                                <small>
+                                                    {{ $item->created_at?->format('M d, Y h:i A') }}
+                                                </small>
+                                            </div>
+
+                                            <span class="activity-badge activity-badge-{{ $item->action }}">
+                                                {{ ucfirst($item->action) }}
+                                            </span>
+                                        </div>
+                                    </summary>
+
+                                    <div class="activity-record-content">
+
+                                        {{-- Two-column layout --}}
+                                        <div class="activity-values-grid">
+                                            <section class="activity-detail-section">
+                                                <h5>Old Values</h5>
+                                                @include('activity-logs.partials.value-list', [
+                                                    'values' => $oldValues
+                                                ])
+                                            </section>
+
+                                            <section class="activity-detail-section">
+                                                <h5>New Values</h5>
+                                                @include('activity-logs.partials.value-list', [
+                                                    'values' => $newValues
+                                                ])
+                                            </section>
+                                        </div>
+                                    </div>
+                                </details>
+                            @endforeach
+
+                            {{-- General activity information --}}
+                            <section class="activity-detail-section activity-information">
                                 <h5>Activity Information</h5>
 
                                 <dl class="activity-info-list">
                                     <div>
-                                        <dt>User</dt>
-                                        <dd>{{ $log->user?->name ?? 'System / Deleted User' }}</dd>
-                                    </div>
-                                    <div>
-                                        <dt>Module</dt>
-                                        <dd>{{ $log->module ?? 'N/A' }}</dd>
-                                    </div>
-                                    <div>
-                                        <dt>Action</dt>
-                                        <dd>{{ ucfirst($log->action ?? 'N/A') }}</dd>
-                                    </div>
-                                    <div>
-                                        <dt>Date &amp; Time</dt>
-                                        <dd>{{ $log->created_at?->format('M d, Y h:i A') ?? 'N/A' }}</dd>
-                                    </div>
-                                    <div>
                                         <dt>IP Address</dt>
                                         <dd>{{ $log->ip_address ?: 'N/A' }}</dd>
                                     </div>
+
                                     <div>
                                         <dt>User Agent</dt>
-                                        <dd class="activity-user-agent">{{ $log->user_agent ?: 'N/A' }}</dd>
+                                        <dd class="activity-user-agent">
+                                            {{ $log->user_agent ?: 'N/A' }}
+                                        </dd>
                                     </div>
                                 </dl>
                             </section>
+
                         </div>
                     </details>
+
 
                 </article>
             @empty

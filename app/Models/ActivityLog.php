@@ -10,6 +10,7 @@ class ActivityLog extends Model
 {
     protected $fillable = [
         'user_id',
+        'activity_group_id',
         'action',
         'module',
         'description',

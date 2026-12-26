@@ -17,6 +17,7 @@ use App\Models\PreparedBy;
 use App\Models\RepairHistory;
 use App\Models\User;
 use App\Models\UserPermission;
+use App\Support\ActivityLogContext;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,7 +26,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(
+            ActivityLogContext::class,
+            fn () => new ActivityLogContext()
+        );
     }
 
     /**

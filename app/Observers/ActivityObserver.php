@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Models\ActivityLog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use App\Support\ActivityLogContext;
 
 class ActivityObserver
 {
@@ -18,6 +19,10 @@ class ActivityObserver
         'created_at',
         'updated_at',
     ];
+
+    public function __construct(
+        private ActivityLogContext $activityContext
+    ) {}
 
     public function created(Model $model): void
     {
@@ -83,6 +88,7 @@ class ActivityObserver
 
         ActivityLog::create([
             'user_id' => Auth::id(),
+            'activity_group_id' => $this->activityContext->current(),
             'action' => $action,
             'module' => class_basename($model),
             'description' => ucfirst($action) . ' ' .
@@ -137,6 +143,7 @@ class ActivityObserver
     ): void {
         ActivityLog::create([
             'user_id' => Auth::id(),
+            'activity_group_id' => $this->activityContext->current(),
             'action' => $action,
             'module' => 'UserPermission',
             'description' => ucfirst($action) . ' permission: ' .
