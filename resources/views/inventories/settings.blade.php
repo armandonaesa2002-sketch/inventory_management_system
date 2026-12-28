@@ -677,7 +677,7 @@
                         <tr>
                             <td>{{$asset_import_batch->batch_code}}</td>
                             <td>{{$asset_import_batch->file_name}}</td>
-                            <td>{{$asset_import_batch->users->name}}</td>
+                            <td>{{$asset_import_batch->users->name ?? 'N/A'}}</td>
                             <td>{{$asset_import_batch->total_success}}</td>
                             <td>{{$asset_import_batch->total_failed}}</td>
                             <td>{{$asset_import_batch->imported_at}}</td>
