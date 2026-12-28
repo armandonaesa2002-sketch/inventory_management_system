@@ -142,7 +142,7 @@
                     </div>
 
                     <div class="activity-item-meta">
-                        <span>{{ $log->user?->name ?? 'System / Deleted User' }}</span>
+                        <span>Performed By: {{ $log->user?->name ?? 'System / Deleted User' }}</span>
                         <time>{{ $log->created_at->format('M d · h:i A') }}</time>
                     </div>
 
@@ -229,7 +229,7 @@
                                     <summary>
                                         <div class="activity-record-summary">
                                             <div>
-                                                <strong>{{ $item->description }}</strong>
+                                                <strong>{{ $item->description . ' (' . $item->subject_name . ')' }}</strong>
                                                 <small>
                                                     {{ $item->created_at?->format('M d, Y h:i A') }}
                                                 </small>

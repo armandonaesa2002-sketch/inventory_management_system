@@ -102,6 +102,9 @@ class ActivityObserver
 
             'subject_type' => get_class($model),
             'subject_id' => $model->getKey(),
+            'subject_name' => $model instanceof \App\Models\User
+                            ? $model->name
+                            : null,
 
             'old_values' => $oldValues,
             'new_values' => $newValues,
@@ -157,6 +160,9 @@ class ActivityObserver
 
             'subject_type' => get_class($user),
             'subject_id' => $user->getKey(),
+            'subject_name' => $user instanceof \App\Models\User
+                            ? $user->name
+                            : null,
 
             'old_values' => $oldPermission ? [
                 'permission_id' => $permissionId,

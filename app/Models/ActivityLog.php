@@ -16,6 +16,7 @@ class ActivityLog extends Model
         'description',
         'subject_type',
         'subject_id',
+        'subject_name',
         'old_values',
         'new_values',
         'ip_address',

@@ -15,7 +15,7 @@
                     @if (is_array($value))
                         @include('activity-logs.partials.value-list', ['values' => $value])
                     @elseif (is_bool($value))
-                        {{ $value ? 'Yes' : 'No' }}
+                        {{ $value ? 'Active' : 'Inactive' }}
                     @elseif (is_null($value) || $value === '')
                         <span class="activity-muted">N/A</span>
                     @else
