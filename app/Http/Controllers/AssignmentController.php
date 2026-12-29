@@ -10,6 +10,7 @@ use App\Models\RepairHistory;
 use App\Models\Department;
 use App\Models\PreparedBy;
 use PhpOffice\PhpWord\TemplateProcessor;
+use App\Support\ActivityLogContext;
 
 class AssignmentController extends Controller
 {
@@ -22,27 +23,33 @@ class AssignmentController extends Controller
         $data = array_merge(compact('assets', 'departments', 'preparedby_options'));
         return view('inventories.assign', compact('data'));
     }
-    public function assign_user(Request $request)
+    public function assign_user(Request $request, ActivityLogContext $activityContext)
     {
+        $activityContext->start();
 
-        DB::transaction(function () use ($request) {
-            $assignment = Assignment::create([
-                'asset_id' => $request->asset_id,
-                'user_name' => $request->user_name,
-                'department_id' => $request->department,
-                'location' => $request->location,
-                'designation' => $request->designation,
-                'inclusion' => $request->inclusion,
-                'preparedby_id' => $request->prepared_by,
-                'release_date' => now(),
-                'phone_number' => $request->phone_number,
-            ]);
-            // dd($assignment);
+        try {
 
-            $target_asset = Asset::where('id', $request->asset_id)->first();
-            $target_asset->status = 'Assigned';
-            $target_asset->save();
-        });
+            DB::transaction(function () use ($request) {
+                $assignment = Assignment::create([
+                    'asset_id' => $request->asset_id,
+                    'user_name' => $request->user_name,
+                    'department_id' => $request->department,
+                    'location' => $request->location,
+                    'designation' => $request->designation,
+                    'inclusion' => $request->inclusion,
+                    'preparedby_id' => $request->prepared_by,
+                    'release_date' => now(),
+                    'phone_number' => $request->phone_number,
+                ]);
+                // dd($assignment);
+
+                $target_asset = Asset::where('id', $request->asset_id)->first();
+                $target_asset->status = 'Assigned';
+                $target_asset->save();
+            });
+        } finally {
+            $activityContext->end();
+        }
         return redirect(route('inventory.display_index'))->with('success-assignment', 'User Successfully assigned')->withFragment('assignment');
     }
 
@@ -69,18 +76,24 @@ class AssignmentController extends Controller
         $department = Department::find($assignment->department_id);
         return view('inventories.delete_assignment', compact('assignment', 'department'));
     }
-    public function remove_assignment(Assignment $assignment, Request $request)
+    public function remove_assignment(Assignment $assignment, Request $request, ActivityLogContext $activityContext)
     {
+        $activityContext->start();
 
-        DB::transaction(function () use ($assignment) {
+        try {
 
-            $target_asset = Asset::find($assignment->asset_id);
-            $target_asset->status = 'Available';
-            $target_asset->save();
+            DB::transaction(function () use ($assignment) {
 
-            $assignment->delete();
-        });
-        $filters = $request->input('filters', []);
+                $target_asset = Asset::find($assignment->asset_id);
+                $target_asset->status = 'Available';
+                $target_asset->save();
+
+                $assignment->delete();
+            });
+            $filters = $request->input('filters', []);
+        } finally {
+            $activityContext->end();
+        }
 
         return redirect(route('inventory.display_index', $filters))->with('success-assignment', 'Successfully Deleted')->withFragment('assignment');
     }
@@ -89,13 +102,17 @@ class AssignmentController extends Controller
     {
         return view('inventories.return', ['assignment' => $assignment]);
     }
-    public function confirm_return(Assignment $assignment, Request $request)
+    public function confirm_return(Assignment $assignment, Request $request, ActivityLogContext $activityContext)
     {
 
         $assignment->fill($request->input('return'));
         $target_asset = Asset::find($assignment->asset_id);
         $return_status = $assignment->status;
         // $target_assignment = Assignment::find($assignment->id);
+
+        $activityContext->start();
+
+            try {
 
         DB::transaction(function () use ($assignment, $request, $target_asset, $return_status) {
 
@@ -125,9 +142,13 @@ class AssignmentController extends Controller
 
         $filters = $request->input('filters', []);
 
+        } finally {
+            $activityContext->end();
+        }
+
         return redirect(route('inventory.display_index', $filters))->with('success-assignment', 'Successfully Updated')->withFragment('assignment');
     }
-    public function undo_return(Assignment $assignment)
+    public function undo_return(Assignment $assignment, ActivityLogContext $activityContext)
     {
 
         $repair_id = RepairHistory::where('asset_id', $assignment->asset_id)
@@ -135,6 +156,10 @@ class AssignmentController extends Controller
             ->latest('created_at')
             ->first();
         // dd($repair_id);
+
+        $activityContext->start();
+
+            try {
 
         DB::transaction(function () use ($assignment, $repair_id) {
             if ($repair_id) {
@@ -177,10 +202,14 @@ class AssignmentController extends Controller
             }
         });
 
+        } finally {
+            $activityContext->end();
+        }
+
         return back()->with('success-assignment', 'Action has been undone.')->withFragment('assignment');
     }
 
-    public function mark_as_complete(Request $request, $id)
+    public function mark_as_complete(Request $request, $id, ActivityLogContext $activityContext)
     {
         $assignment = Assignment::findOrFail($id);
         $option = $request->assignment_option;
@@ -188,6 +217,10 @@ class AssignmentController extends Controller
         $repair_id = RepairHistory::where('asset_id', $assignment->asset_id)
             ->latest('created_at')
             ->first();
+
+        $activityContext->start();
+
+            try {
 
         DB::transaction(function () use ($repair_id, $option, $assignment) {
             if ($repair_id) {
@@ -219,6 +252,9 @@ class AssignmentController extends Controller
                 ]);
             }
         });
+        } finally {
+            $activityContext->end();
+        }
 
         return back()->with('success-assignment', 'Successfully Mark as Complete')->withFragment('assignment');
     }
