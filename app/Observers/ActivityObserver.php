@@ -102,9 +102,7 @@ class ActivityObserver
 
             'subject_type' => get_class($model),
             'subject_id' => $model->getKey(),
-            'subject_name' => $model instanceof \App\Models\User
-                            ? $model->name
-                            : null,
+            'subject_name' => $this->resolveSubjectName($model),
 
             'old_values' => $oldValues,
             'new_values' => $newValues,
@@ -177,5 +175,33 @@ class ActivityObserver
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),
         ]);
+    }
+
+    // SUBJECT NAME LABEL 
+    private function resolveSubjectName(Model $model): string
+    {
+        $resolvers = [
+            'User' => fn ($m) => $m->name,
+
+            'Asset' => fn ($m) => $m->asset_tag,
+
+            'Assignment' => fn ($m) =>
+                $m->asset?->asset_tag,
+
+            'Department' => fn ($m) => $m->name,
+
+            'DeviceType' => fn ($m) => $m->name,
+
+            'InkStock' => fn ($m) =>
+                trim($m->brand . ' ' . $m->type . ': ' . $m->color),
+        ];
+
+        $resolver = $resolvers[class_basename($model)] ?? null;
+
+        $name = $resolver ? $resolver($model) : null;
+
+        return filled($name)
+            ? (string) $name
+            : class_basename($model) . ' #' . $model->getKey();
     }
 }

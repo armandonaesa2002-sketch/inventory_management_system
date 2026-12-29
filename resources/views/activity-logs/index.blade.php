@@ -229,7 +229,10 @@
                                     <summary>
                                         <div class="activity-record-summary">
                                             <div>
-                                                <strong>{{ $item->description . ' (' . $item->subject_name . ')' }}</strong>
+                                                <strong>{{ $item->description}} 
+                                                    @if($item->subject_name)
+                                                        ({{ $item->subject_name }})
+                                                    @endif</strong>
                                                 <small>
                                                     {{ $item->created_at?->format('M d, Y h:i A') }}
                                                 </small>
