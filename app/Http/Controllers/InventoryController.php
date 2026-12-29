@@ -16,6 +16,7 @@ use App\Models\Department;
 use App\Exports\AssetsExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Auth;
+use App\Support\ActivityLogContext;
 
 class InventoryController extends Controller
 {
@@ -31,7 +32,7 @@ class InventoryController extends Controller
         return view('inventories.multiple', compact('device_type'));
     }
 
-    public function add_stock(Request $request)
+    public function add_stock(Request $request, ActivityLogContext $activityContext)
     {
         //main asset
         if (strtoupper(trim($request->serial_number)) !== 'N/A') {
@@ -47,6 +48,10 @@ class InventoryController extends Controller
         }
 
         $deviceType = DeviceType::where('id', $request->device_type)->firstOrFail();
+
+        $activityContext->start();
+
+            try {
 
         DB::transaction(function () use ($request, $deviceType) {
             $asset = Asset::create([
@@ -92,6 +97,10 @@ class InventoryController extends Controller
                 ]);
             }
         });
+
+        } finally {
+            $activityContext->end();
+        }
 
         return redirect(route('inventory.display_index'))->with('success', 'Asset Successfully Added');
     }
@@ -407,7 +416,7 @@ class InventoryController extends Controller
     }
 
 
-    public function confirm_multipleCreate(Request $request)
+    public function confirm_multipleCreate(Request $request, ActivityLogContext $activityContext)
     {
 
         // dd($request->all());
@@ -446,6 +455,10 @@ class InventoryController extends Controller
         }
 
         $prefix = $deviceType->asset_prefix;
+
+        $activityContext->start();
+
+            try {
         
 
        DB::transaction(function () use (
@@ -533,6 +546,10 @@ class InventoryController extends Controller
                 }
             }
         });
+
+        } finally {
+            $activityContext->end();
+        }
 
 
         return redirect()

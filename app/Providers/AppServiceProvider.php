@@ -18,6 +18,9 @@ use App\Models\RepairHistory;
 use App\Models\User;
 use App\Models\UserPermission;
 use App\Support\ActivityLogContext;
+use App\Models\Audit;
+use App\Models\HardwareSpec;
+use App\Models\Software;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -51,6 +54,9 @@ class AppServiceProvider extends ServiceProvider
         RepairHistory::observe(ActivityObserver::class);
         User::observe(ActivityObserver::class);
         UserPermission::observe(ActivityObserver::class);
+        Audit::observe(ActivityObserver::class);
+        HardwareSpec::observe(ActivityObserver::class);
+        Software::observe(ActivityObserver::class);
 
         Blade::directive('statusColor', function ($status) {
             return "<?php
