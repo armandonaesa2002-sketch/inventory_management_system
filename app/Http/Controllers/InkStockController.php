@@ -10,6 +10,7 @@ use Illuminate\Validation\ValidationException;
 use App\Exports\InkStockExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Auth;
+use App\Support\ActivityLogContext;
 
 
 class InkStockController extends Controller
@@ -35,7 +36,7 @@ class InkStockController extends Controller
         ];
 
         $can = collect($permissionNames)->mapWithKeys(
-            fn ($permission) => [
+            fn($permission) => [
                 $permission => $isMainAdmin || $permissions->has($permission)
             ]
         );
@@ -58,7 +59,7 @@ class InkStockController extends Controller
         }
 
         if ($request->filled('ink_status')) {
-            if($request->ink_status == 'critical'){
+            if ($request->ink_status == 'critical') {
 
                 $ink_stock_query->whereIn('status', ['Low Stock', 'Out of Stock']);
             } else {
@@ -87,7 +88,7 @@ class InkStockController extends Controller
         }
 
         // Latest date first
-        if($ink_transaction_query){
+        if ($ink_transaction_query) {
             $ink_transaction_query->orderBy('created_at', 'desc');
         }
 
@@ -104,16 +105,17 @@ class InkStockController extends Controller
         $total_lowstock = (int) ($ink_counts['Low Stock'] ?? 0);
         $total_outofstock = (int) ($ink_counts['Out of Stock'] ?? 0);
 
-        $data = array_merge(compact('ink_stock', 
-                                    'total_ink', 
-                                    'total_instock', 
-                                    'total_lowstock', 
-                                    'total_outofstock', 
-                                    'ink_transaction',
-                                    'canViewInkStocks',
-                                    'canViewInkTransactions',
-                                    'can'
-                                    ));
+        $data = array_merge(compact(
+            'ink_stock',
+            'total_ink',
+            'total_instock',
+            'total_lowstock',
+            'total_outofstock',
+            'ink_transaction',
+            'canViewInkStocks',
+            'canViewInkTransactions',
+            'can'
+        ));
 
         return view('inventories.ink_stock', compact('data'));
     }
@@ -157,7 +159,7 @@ class InkStockController extends Controller
     {
         return view('inventories.add_multipleink');
     }
-    public function create_multipleink(Request $request)
+    public function create_multipleink(Request $request, ActivityLogContext $activityContext)
     {
         // dd($request->all());
         $validated = $request->validate(
@@ -347,85 +349,90 @@ class InkStockController extends Controller
 
         // dd($validated);
 
+        $activityContext->start();
+
+        try {
+
+            DB::transaction(function () use ($validated) {
+
+                foreach ($validated['groups'] as $group) {
+
+                    $brand = $group['brand'] === 'other'
+                        ? $group['other_brand']
+                        : $group['brand'];
+
+                    $type = $group['type'] === 'other'
+                        ? $group['other_type']
+                        : $group['type'];
 
 
-        DB::transaction(function () use ($validated) {
-
-            foreach ($validated['groups'] as $group) {
-
-                $brand = $group['brand'] === 'other'
-                    ? $group['other_brand']
-                    : $group['brand'];
-
-                $type = $group['type'] === 'other'
-                    ? $group['other_type']
-                    : $group['type'];
-
-
-    /*
+                    /*
     |--------------------------------------------------------------------------
     | STANDARD COLORS
     |--------------------------------------------------------------------------
     */
 
-                foreach ($group['colors'] ?? [] as $color) {
+                    foreach ($group['colors'] ?? [] as $color) {
 
-                    $colorName = $color['selected'];
-                    $stock = $color['stock'];
+                        $colorName = $color['selected'];
+                        $stock = $color['stock'];
 
-                    if ($stock == 0) {
-                        $status = "Out of Stock";
-                    } elseif ($stock > $group['reorder_level']) {
-                        $status = "In Stock";
-                    } else {
-                        $status = "Low Stock";
+                        if ($stock == 0) {
+                            $status = "Out of Stock";
+                        } elseif ($stock > $group['reorder_level']) {
+                            $status = "In Stock";
+                        } else {
+                            $status = "Low Stock";
+                        }
+
+                        InkStock::create([
+                            'brand' => $brand,
+                            'type' => $type,
+                            'color' => $colorName,
+                            'stock' => $stock,
+                            'reorder_level' => $group['reorder_level'],
+                            'status' => $status,
+                            'in' => $stock,
+                            'out' => 0,
+                        ]);
                     }
 
-                    InkStock::create([
-                        'brand' => $brand,
-                        'type' => $type,
-                        'color' => $colorName,
-                        'stock' => $stock,
-                        'reorder_level' => $group['reorder_level'],
-                        'status' => $status,
-                        'in' => $stock,
-                        'out' => 0,
-                    ]);
-                }
 
-
-    /*
+                    /*
     |--------------------------------------------------------------------------
     | CUSTOM / ADDITIONAL COLORS
     |--------------------------------------------------------------------------
     */
 
-                foreach ($group['custom_colors'] ?? [] as $color) {
+                    foreach ($group['custom_colors'] ?? [] as $color) {
 
-                    $colorName = $color['name'];
-                    $stock = $color['stock'];
+                        $colorName = $color['name'];
+                        $stock = $color['stock'];
 
-                    if ($stock == 0) {
-                        $status = "Out of Stock";
-                    } elseif ($stock > $group['reorder_level']) {
-                        $status = "In Stock";
-                    } else {
-                        $status = "Low Stock";
+                        if ($stock == 0) {
+                            $status = "Out of Stock";
+                        } elseif ($stock > $group['reorder_level']) {
+                            $status = "In Stock";
+                        } else {
+                            $status = "Low Stock";
+                        }
+
+                        InkStock::create([
+                            'brand' => $brand,
+                            'type' => $type,
+                            'color' => $colorName,
+                            'stock' => $stock,
+                            'reorder_level' => $group['reorder_level'],
+                            'status' => $status,
+                            'in' => $stock,
+                            'out' => 0,
+                        ]);
                     }
-
-                    InkStock::create([
-                        'brand' => $brand,
-                        'type' => $type,
-                        'color' => $colorName,
-                        'stock' => $stock,
-                        'reorder_level' => $group['reorder_level'],
-                        'status' => $status,
-                        'in' => $stock,
-                        'out' => 0,
-                    ]);
                 }
-            }
-        });
+            });
+        } finally {
+            $activityContext->end();
+        }
 
         return redirect(route('inventory.ink_stock'))
             ->with('success', 'Ink Successfully Added')->withFragment('ink_stock');
@@ -468,9 +475,23 @@ class InkStockController extends Controller
     {
         return view('inventories.add_ink', ['delete_ink' => $ink]);
     }
-    public function remove_ink(InkStock $ink)
+    public function remove_ink(InkStock $ink, ActivityLogContext $activityContext)
     {
-        $ink->delete();
+
+        $activityContext->start();
+
+        try {
+            DB::transaction(function () use ($ink) {
+
+                $ink->transactions()->each(
+                    fn($transaction) => $transaction->delete()
+                );
+
+                $ink->delete();
+            });
+        } finally {
+            $activityContext->end();
+        }
         return redirect(route('inventory.ink_stock'))->with('success', 'Ink Successfully Deleted!')->withFragment('ink_stock');
     }
 
@@ -479,7 +500,7 @@ class InkStockController extends Controller
         $ink_stock = InkStock::all();
         return view('inventories.ink_transaction', compact('ink_stock'));
     }
-    public function transact_form(Request $request)
+    public function transact_form(Request $request, ActivityLogContext $activityContext)
     {
         // dd($request->all());
         $data = $request->validate([
@@ -601,54 +622,61 @@ class InkStockController extends Controller
         // dd($data);
 
         //DB TRANSACTION
-        DB::transaction(function () use ($data, $movementType) {
-            foreach ($data['transactions'] as $transaction) {
-                $ink = InkStock::lockForUpdate()->findOrFail($transaction['ink_id']);
-                $quantity = $transaction['quantity'];
 
-                $willDecrease = $movementType === 'OUT' || ($movementType === 'ADJUSTMENT' && $transaction['adjustment_type'] === 'decrease');
+        $activityContext->start();
 
-                // Final stock check
-                if ($willDecrease && $ink->stock < $quantity) {
-                    throw ValidationException::withMessages([
-                        'transactions' =>
-                        "Insufficient stock for {$ink->brand} {$ink->type}: {$ink->color}. Available stock: {$ink->stock}.",
+        try {
+            DB::transaction(function () use ($data, $movementType) {
+                foreach ($data['transactions'] as $transaction) {
+                    $ink = InkStock::lockForUpdate()->findOrFail($transaction['ink_id']);
+                    $quantity = $transaction['quantity'];
+
+                    $willDecrease = $movementType === 'OUT' || ($movementType === 'ADJUSTMENT' && $transaction['adjustment_type'] === 'decrease');
+
+                    // Final stock check
+                    if ($willDecrease && $ink->stock < $quantity) {
+                        throw ValidationException::withMessages([
+                            'transactions' =>
+                            "Insufficient stock for {$ink->brand} {$ink->type}: {$ink->color}. Available stock: {$ink->stock}.",
+                        ]);
+                    }
+
+
+                    if ($movementType === 'IN' || ($movementType === 'ADJUSTMENT' && $transaction['adjustment_type'] === 'increase')) {
+                        $ink->in += $quantity;
+                    } else {
+                        // OUT or ADJUSTMENT decrease
+                        $ink->out += $quantity;
+                    }
+
+                    $new_stock = $ink->in - $ink->out;
+                    $ink->stock = $new_stock;
+
+                    if ($ink->stock == 0) {
+                        $ink->status = "Out of Stock";
+                    } elseif ($ink->stock > $ink->reorder_level) {
+                        $ink->status = "In Stock";
+                    } else {
+                        $ink->status = "Low Stock";
+                    }
+
+                    $ink->save();
+
+                    InkTransaction::create([
+                        'ink_stock_id' => $ink->id,
+                        'type' => $movementType,
+                        'quantity' => $quantity,
+                        'transaction_date' => today(),
+                        'received_by' => $transaction['receive_by'] ?? null,
+                        'released_to' => $transaction['release_to'] ?? null,
+                        'remarks' => $transaction['reason'] ?? null,
+                        'adjustment_type' => $transaction['adjustment_type'] ?? null
                     ]);
                 }
-
-
-                if ($movementType === 'IN' || ($movementType === 'ADJUSTMENT' && $transaction['adjustment_type'] === 'increase')) {
-                    $ink->in += $quantity;
-                } else {
-                    // OUT or ADJUSTMENT decrease
-                    $ink->out += $quantity;
-                }
-
-                $new_stock = $ink->in - $ink->out;
-                $ink->stock = $new_stock;
-
-                if ($ink->stock == 0) {
-                    $ink->status = "Out of Stock";
-                } elseif ($ink->stock > $ink->reorder_level) {
-                    $ink->status = "In Stock";
-                } else {
-                    $ink->status = "Low Stock";
-                }
-
-                $ink->save();
-
-                InkTransaction::create([
-                    'ink_stock_id' => $ink->id,
-                    'type' => $movementType,
-                    'quantity' => $quantity,
-                    'transaction_date' => today(),
-                    'received_by' => $transaction['receive_by'] ?? null,
-                    'released_to' => $transaction['release_to'] ?? null,
-                    'remarks' => $transaction['reason'] ?? null,
-                    'adjustment_type' => $transaction['adjustment_type'] ?? null
-                ]);
-            }
-        });
+            });
+        } finally {
+            $activityContext->end();
+        }
         return redirect(route('inventory.ink_stock'))->with('success-transaction', 'Ink Transaction(s) saved successfully')->withFragment('ink_transaction');
     }
     public function ink_export(Request $request)
