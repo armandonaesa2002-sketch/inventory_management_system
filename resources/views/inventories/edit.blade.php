@@ -45,11 +45,11 @@
                 @method('PUT')
 
                 <input type="hidden" id="is_edit" value="1">
-                <input type="hidden" id="original_device_type"value="{{ $asset->device_type_id }}">
+                <input type="hidden" id="original_device_type" value="{{ $asset->device_type_id }}">
                 <input type="hidden" id="original_asset_tag" value="{{ $asset->asset_tag }}">
-                
+
                 @foreach(request()->query() as $key => $value)
-                    <input type="hidden" name="filters[{{ $key }}]" value="{{ $value }}">
+                <input type="hidden" name="filters[{{ $key }}]" value="{{ $value }}">
                 @endforeach
 
                 <!-- BASIC -->
@@ -74,7 +74,7 @@
                         </select>
                         <div class="error">Required field</div>
                     </div>
-                    
+
                     <div class="form-row">
 
                         <div class="form-group">
@@ -83,7 +83,7 @@
                                 value="{{$asset->brand ?? ''}}">
                             <div class="error">Required field</div>
                         </div>
-                        
+
                         <div class="form-group">
                             <label for="model">Model</label>
                             <input type="text" name="asset[model]" id="model" placeholder="Model"
@@ -103,7 +103,7 @@
                         </div>
                         <div class="form-group">
                             <label for="amount">Amount</label>
-                            <input type="number" step="0.01" name="asset[amount]" placeholder="amount" class="input"
+                            <input type="number" step="0.01" max="99999999.99" name="asset[amount]" placeholder="amount" class="input"
                                 value="{{$asset->amount ?? ''}}">
                             <div class="error">Required field</div>
                         </div>

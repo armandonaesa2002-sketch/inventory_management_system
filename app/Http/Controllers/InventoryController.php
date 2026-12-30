@@ -51,53 +51,52 @@ class InventoryController extends Controller
 
         $activityContext->start();
 
-            try {
+        try {
 
-        DB::transaction(function () use ($request, $deviceType) {
-            $asset = Asset::create([
-                'asset_tag' => $request->asset_tag,
-                'device_type_id' => $request->device_type,
-                'brand' => $request->brand,
-                'model' => $request->model,
-                'serial_number' => $request->serial_number,
-                'amount' => $request->amount,
+            DB::transaction(function () use ($request, $deviceType) {
+                $asset = Asset::create([
+                    'asset_tag' => $request->asset_tag,
+                    'device_type_id' => $request->device_type,
+                    'brand' => $request->brand,
+                    'model' => $request->model,
+                    'serial_number' => $request->serial_number,
+                    'amount' => $request->amount,
 
-                'purchase_date' => $deviceType->has_purchase ? $request->purchase_date : null,
-                'warranty_expiry' => $deviceType->has_purchase ? $request->warranty_expiry : null,
-                'vendor' => $deviceType->has_purchase ? $request->vendor : null,
+                    'purchase_date' => $deviceType->has_purchase ? $request->purchase_date : null,
+                    'warranty_expiry' => $deviceType->has_purchase ? $request->warranty_expiry : null,
+                    'vendor' => $deviceType->has_purchase ? $request->vendor : null,
 
-                'remarks' => $deviceType->has_license_notes ? $request->remarks : null
-            ]);
-
-            $audit = Audit::create([
-                'asset_id' => $asset->id,
-                'audit_date' => $request->audit_date
-            ]);
-
-            if ($deviceType->has_hardware) {
-
-                $hardware_specs = HardwareSpec::create([
-                    'asset_id' => $asset->id,
-                    'processor' => $request->processor,
-                    'ram_gb' => $request->ram_gb,
-                    'storage' => $request->storage,
-                    'monitor' => $request->monitor,
-                    'gpu' => $request->gpu,
-                    'power_supply' => $request->power_supply,
-                    'peripherals' => $request->peripherals
+                    'remarks' => $deviceType->has_license_notes ? $request->remarks : null
                 ]);
-            }
-            if ($deviceType->has_license_notes) {
 
-                $software = Software::create([
+                $audit = Audit::create([
                     'asset_id' => $asset->id,
-                    'operating_system' => $request->operating_system,
-                    'product_key_os' => $request->product_key_os,
-                    'product_key_other' => $request->product_key_other
+                    'audit_date' => $request->audit_date
                 ]);
-            }
-        });
 
+                if ($deviceType->has_hardware) {
+
+                    $hardware_specs = HardwareSpec::create([
+                        'asset_id' => $asset->id,
+                        'processor' => $request->processor,
+                        'ram_gb' => $request->ram_gb,
+                        'storage' => $request->storage,
+                        'monitor' => $request->monitor,
+                        'gpu' => $request->gpu,
+                        'power_supply' => $request->power_supply,
+                        'peripherals' => $request->peripherals
+                    ]);
+                }
+                if ($deviceType->has_license_notes) {
+
+                    $software = Software::create([
+                        'asset_id' => $asset->id,
+                        'operating_system' => $request->operating_system,
+                        'product_key_os' => $request->product_key_os,
+                        'product_key_other' => $request->product_key_other
+                    ]);
+                }
+            });
         } finally {
             $activityContext->end();
         }
@@ -167,7 +166,7 @@ class InventoryController extends Controller
         ];
 
         $can = collect($permissionNames)->mapWithKeys(
-            fn ($permission) => [
+            fn($permission) => [
                 $permission => $isMainAdmin || $permissions->has($permission)
             ]
         );
@@ -178,7 +177,7 @@ class InventoryController extends Controller
 
 
         // $assets = Asset::with(['hardware','assignment','software','audit'])->get();
-        $asset_query = $canViewAssets ? Asset::with(['hardware', 'software', 'audit','currentAssignment.department', 'device_type']) : null;
+        $asset_query = $canViewAssets ? Asset::with(['hardware', 'software', 'audit', 'currentAssignment.department', 'device_type']) : null;
         if ($request->filled('search')) {
             $search = $request->search;
             $asset_query->where(function ($query) use ($search) {
@@ -190,7 +189,7 @@ class InventoryController extends Controller
                     ->orWhereHas('software', function ($softwareQuery) use ($search) {
                         $softwareQuery->where('product_key_os', 'like', "%{$search}%");
                     })
-                    
+
                     ->orWhereHas('currentAssignment', function ($assignmentQuery) use ($search) {
                         $assignmentQuery->where('user_name', 'like', "%{$search}%");
                     })
@@ -246,11 +245,11 @@ class InventoryController extends Controller
             'assignment_id',
             $assignments->getCollection()->pluck('id')
         )
-        ->orderByDesc('created_at')
-        ->orderByDesc('id')
-        ->get()
-        ->unique('assignment_id')
-        ->keyBy('assignment_id') : null;
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get()
+            ->unique('assignment_id')
+            ->keyBy('assignment_id') : null;
 
         // $repair_history = RepairHistory::with('asset')->paginate(10, ['*'], 'repair_page');
         $repair_history_query = $canViewRepairHistory ? RepairHistory::with('asset') : null;
@@ -317,7 +316,7 @@ class InventoryController extends Controller
         return view('inventories.edit', ['asset' => $asset, 'device_type' => $device_type]);
     }
 
-    public function update_asset(Asset $asset, Request $request)
+    public function update_asset(Asset $asset, Request $request, ActivityLogContext $activityContext)
     {
         // dd($request->all());
         $deviceType = DeviceType::where(
@@ -370,42 +369,70 @@ class InventoryController extends Controller
             return back()->with('info', 'No change Made');
         }
 
-        DB::transaction(function () use (
-            $asset,
-            $hardware,
-            $software,
-            $request,
-            $deviceType
-        ) {
+        $activityContext->start();
 
-            $asset->save();
+        try {
 
-            if ($deviceType->has_hardware) {
-                $asset->hardware()->updateOrCreate(
-                    ['asset_id' => $asset->id],
-                    $request->input('hardware', [])
-                );
-            }
+            DB::transaction(function () use (
+                $asset,
+                $hardware,
+                $software,
+                $request,
+                $deviceType
+            ) {
 
-            if ($deviceType->has_license_notes) {
-                $asset->software()->updateOrCreate(
-                    ['asset_id' => $asset->id],
-                    $request->input('software', [])
-                );
-            }
-        });
+                $asset->save();
 
-        $filters = $request->input('filters', []);
+                if ($deviceType->has_hardware) {
+                    $asset->hardware()->updateOrCreate(
+                        ['asset_id' => $asset->id],
+                        $request->input('hardware', [])
+                    );
+                }
+
+                if ($deviceType->has_license_notes) {
+                    $asset->software()->updateOrCreate(
+                        ['asset_id' => $asset->id],
+                        $request->input('software', [])
+                    );
+                }
+            });
+
+            $filters = $request->input('filters', []);
+        } finally {
+            $activityContext->end();
+        }
 
         return redirect(route('inventory.display_index', $filters))
             ->with('success', 'Asset Successfully Updated')->withFragment('assets');
     }
 
 
-    public function delete_stock(Asset $asset, Request $request)
+    public function delete_stock(Asset $asset, Request $request, ActivityLogContext $activityContext)
     {
         $filters = $request->input('filters', []);
-        $asset->delete();
+
+        $activityContext->start();
+
+        try {
+            DB::transaction(function () use ($asset) {
+
+                // Delete Hardware Specification
+                $asset->hardware?->delete();
+
+                // Delete Software
+                $asset->software?->delete();
+
+                // Delete Audit
+                $asset->audit?->delete();
+
+                $asset->assignment()->each(fn($assignment) => $assignment->delete());
+
+                $asset->delete();
+            });
+        } finally {
+            $activityContext->end();
+        }
         return redirect(route('inventory.display_index', $filters))->with('success', 'Asset Successfully Deleted')->withFragment('assets');
     }
 
@@ -458,95 +485,94 @@ class InventoryController extends Controller
 
         $activityContext->start();
 
-            try {
-        
+        try {
 
-       DB::transaction(function () use (
-            $request,
-            $prefix,
-            $identifiers,
-            $usesProductKey,
-            $deviceType
-        ) {
-            // Kunin ang mga existing tag para sa prefix na ito
-            $existingTags = Asset::where('asset_tag', 'like', $prefix . '-%')
-                ->lockForUpdate()
-                ->pluck('asset_tag');
 
-            // Itala ang mga numeric suffix ng existing tags
-            $usedNumbers = [];
+            DB::transaction(function () use (
+                $request,
+                $prefix,
+                $identifiers,
+                $usesProductKey,
+                $deviceType
+            ) {
+                // Kunin ang mga existing tag para sa prefix na ito
+                $existingTags = Asset::where('asset_tag', 'like', $prefix . '-%')
+                    ->lockForUpdate()
+                    ->pluck('asset_tag');
 
-            foreach ($existingTags as $tag) {
-                $pattern = '/^' . preg_quote($prefix, '/') . '-(\d+)$/';
+                // Itala ang mga numeric suffix ng existing tags
+                $usedNumbers = [];
 
-                if (preg_match($pattern, $tag, $matches)) {
-                    $usedNumbers[(int) $matches[1]] = true;
-                }
-            }
+                foreach ($existingTags as $tag) {
+                    $pattern = '/^' . preg_quote($prefix, '/') . '-(\d+)$/';
 
-            $nextNumber = 1;
-
-            foreach ($identifiers as $identifier) {
-                // Hanapin ang susunod na vacant na numero
-                while (isset($usedNumbers[$nextNumber])) {
-                    $nextNumber++;
+                    if (preg_match($pattern, $tag, $matches)) {
+                        $usedNumbers[(int) $matches[1]] = true;
+                    }
                 }
 
-                $assetTag = $prefix . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+                $nextNumber = 1;
 
-                // Markahan agad bilang nagamit para sa susunod na record sa batch
-                $usedNumbers[$nextNumber] = true;
-                $nextNumber++;
-
-                $assetData = [
-                    'asset_tag' => $assetTag,
-                    'device_type_id' => $request->device_type,
-                    'brand' => $request->brand,
-                    'model' => $request->model,
-                    'purchase_date' => $request->purchase_date,
-                    'warranty_expiry' => $request->warranty_expiry,
-                    'vendor' => $request->vendor,
-                    'remarks' => $request->remarks,
-                    'amount' => $request->amount,
-                ];
-
-                if (!$usesProductKey) {
-                    $assetData['serial_number'] = $identifier;
-                }
-
-                $asset = Asset::create($assetData);
-
-                Audit::create([
-                    'asset_id' => $asset->id,
-                    'audit_date' => $request->audit_date,
-                ]);
-
-                if ($deviceType->has_hardware) {
-                    HardwareSpec::create([
-                        'asset_id' => $asset->id,
-                        'processor' => $request->processor,
-                        'ram_gb' => $request->ram_gb,
-                        'storage' => $request->storage,
-                        'monitor' => $request->monitor,
-                        'gpu' => $request->gpu,
-                        'power_supply' => $request->power_supply,
-                        'peripherals' => $request->peripherals,
-                    ]);
-
-                    $softwareData = [
-                        'asset_id' => $asset->id,
-                        'operating_system' => $request->operating_system,
-                    ];
-
-                    if ($usesProductKey) {
-                        $softwareData['product_key_os'] = $identifier;
+                foreach ($identifiers as $identifier) {
+                    // Hanapin ang susunod na vacant na numero
+                    while (isset($usedNumbers[$nextNumber])) {
+                        $nextNumber++;
                     }
 
-                    Software::create($softwareData);
-                }
-            }
-        });
+                    $assetTag = $prefix . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
 
+                    // Markahan agad bilang nagamit para sa susunod na record sa batch
+                    $usedNumbers[$nextNumber] = true;
+                    $nextNumber++;
+
+                    $assetData = [
+                        'asset_tag' => $assetTag,
+                        'device_type_id' => $request->device_type,
+                        'brand' => $request->brand,
+                        'model' => $request->model,
+                        'purchase_date' => $request->purchase_date,
+                        'warranty_expiry' => $request->warranty_expiry,
+                        'vendor' => $request->vendor,
+                        'remarks' => $request->remarks,
+                        'amount' => $request->amount,
+                    ];
+
+                    if (!$usesProductKey) {
+                        $assetData['serial_number'] = $identifier;
+                    }
+
+                    $asset = Asset::create($assetData);
+
+                    Audit::create([
+                        'asset_id' => $asset->id,
+                        'audit_date' => $request->audit_date,
+                    ]);
+
+                    if ($deviceType->has_hardware) {
+                        HardwareSpec::create([
+                            'asset_id' => $asset->id,
+                            'processor' => $request->processor,
+                            'ram_gb' => $request->ram_gb,
+                            'storage' => $request->storage,
+                            'monitor' => $request->monitor,
+                            'gpu' => $request->gpu,
+                            'power_supply' => $request->power_supply,
+                            'peripherals' => $request->peripherals,
+                        ]);
+
+                        $softwareData = [
+                            'asset_id' => $asset->id,
+                            'operating_system' => $request->operating_system,
+                        ];
+
+                        if ($usesProductKey) {
+                            $softwareData['product_key_os'] = $identifier;
+                        }
+
+                        Software::create($softwareData);
+                    }
+                }
+            });
         } finally {
             $activityContext->end();
         }
@@ -573,7 +599,7 @@ class InventoryController extends Controller
         ];
 
         $can = collect($permissionNames)->mapWithKeys(
-            fn ($permission) => [
+            fn($permission) => [
                 $permission => $isMainAdmin || $permissions->has($permission)
             ]
         );
