@@ -467,7 +467,7 @@ class AssetImportController extends Controller
     }
 
     
-    public function revert(Request $request, $id)
+    public function revert(Request $request, $id, ActivityLogContext $activityContext)
     {
         $redirectRoute = $request->input('return_to') === 'settings'
             ? 'inventory.settings'
@@ -536,14 +536,53 @@ class AssetImportController extends Controller
         }
 
         // Safe to revert
-        DB::transaction(function () use ($batch) {
+        $activityContext->start();
 
-            $batch->assets()->delete();
+        try {
+            DB::transaction(function () use ($batch) {
 
-            $batch->update([
-                'reverted_at' => now(),
-            ]);
-        });
+                $batch->assets()
+                    ->with([
+                        'hardware',
+                        'software',
+                        'assignment',
+                        'audit',
+                        'repair_history',
+                    ])
+                    ->each(function ($asset) {
+
+                        // Delete HardwareSpec
+                        $asset->hardware?->delete();
+
+                        // Delete Software
+                        $asset->software?->delete();
+
+                        // Delete Assignments
+                        $asset->assignment->each(
+                            fn ($item) => $item->delete()
+                        );
+
+                        // Delete Audit
+                        $asset->audit?->delete();
+
+                        // Delete Repair History
+                        $asset->repair_history->each(
+                            fn ($item) => $item->delete()
+                        );
+
+                        // Delete Asset last
+                        $asset->delete();
+                    });
+
+                // Update batch after all assets are deleted
+                $batch->update([
+                    'reverted_at' => now(),
+                ]);
+            });
+
+        } finally {
+            $activityContext->end();
+        }
 
         return redirect()->route($redirectRoute)->with(
             'success',
